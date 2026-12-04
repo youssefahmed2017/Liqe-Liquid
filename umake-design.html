@@ -322,11 +322,14 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
 .lab-ctl .row { display: flex; align-items: center; gap: 18px; }
 .lab-ctl label.c { display: inline-flex; align-items: center; }
 .lab-ctl .liqe-segmented { text-shadow: none; }
-.ctl-bench { margin-top: 40px; border-radius: 16px; background: #1e1e1e; color: rgba(255,255,255,.85); padding: 28px 32px; display: grid; gap: 22px 40px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --ctl-win: #fff; } }
+:root[data-theme="light"] { --ctl-win: #fff; }
+.ctl-bench { box-shadow: inset 0 0 0 1px var(--line); }
+.ctl-bench { margin-top: 40px; border-radius: 16px; background: var(--ctl-win, #1e1e1e); color: var(--liqe-ctl-text); padding: 28px 32px; display: grid; gap: 22px 40px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 .ctl-bench .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 34px; }
-.ctl-bench .row > span.k { width: 84px; color: rgba(255,255,255,.5); font-size: 12px; }
+.ctl-bench .row > span.k { width: 84px; color: color-mix(in srgb, var(--liqe-ctl-text) 60%, transparent); font-size: 12px; }
 .ctl-bench label.c { display: inline-flex; align-items: center; margin-right: 14px; }
-.ctl-bench .note { grid-column: 1 / -1; margin: 0; color: rgba(255,255,255,.55); font-size: 12px; line-height: 1.5; }
+.ctl-bench .note { grid-column: 1 / -1; margin: 0; color: color-mix(in srgb, var(--liqe-ctl-text) 65%, transparent); font-size: 12px; line-height: 1.5; }
 .parts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 40px; }
 .part { border-top: 2px solid var(--ink); padding-top: 12px; display: grid; gap: 6px; align-content: start; }
 .part b { font-family: var(--f-display); font-size: 22px; letter-spacing: -.01em; }

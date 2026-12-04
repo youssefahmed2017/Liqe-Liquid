@@ -146,6 +146,39 @@
   --liqe-ctl-fill: #2f2f2f;        /* push, segmented, popup */
   --liqe-ctl-text: rgba(255, 255, 255, .85);
   --liqe-ctl-font: 13px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --liqe-accent-on: #137cff;       /* switch track when on */
+  --liqe-seg-sep: rgba(255, 255, 255, .26);
+  --liqe-press: rgba(255, 255, 255, .15);   /* push / segmented press wash */
+  --liqe-progress-track: #303030;
+  --liqe-knob-shadow: 0 1px 5px rgba(0, 0, 0, .12), 0 0 0.5px rgba(0, 0, 0, .12);
+}
+/* Light appearance, measured from the same controls in macOS 27 light (2x captures, sRGB, white window).
+   Follows the page: system light unless <html data-theme="dark">, or forced with <html data-theme="light">.
+   The light accent is the system accent #007aff (AppKit, aqua); the probe window can't be made active
+   off-screen, so the drawn active blue is not yet captured. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --liqe-accent: #007aff; --liqe-accent-solid: #007aff; --liqe-accent-on: #007aff;
+    --liqe-ctl-off: #e6e6e6;                  /* checkbox, radio */
+    --liqe-track: rgba(0, 0, 0, .1);          /* switch/slider track: #e4e4e4-#e6e6e6 on white */
+    --liqe-ctl-fill: #ececec;                 /* push, segmented, popup */
+    --liqe-ctl-text: rgba(0, 0, 0, .85);
+    --liqe-seg-sep: rgba(0, 0, 0, .23);       /* #b5b5b5 on #ececec */
+    --liqe-press: rgba(0, 0, 0, .08);
+    --liqe-progress-track: #f0f0f0;
+    --liqe-knob-shadow: 0 0 0 0.5px rgba(0, 0, 0, .14), 0 1px 2px rgba(0, 0, 0, .14), 0 2px 6px rgba(0, 0, 0, .08);
+  }
+}
+:root[data-theme="light"] {
+  --liqe-accent: #007aff; --liqe-accent-solid: #007aff; --liqe-accent-on: #007aff;
+  --liqe-ctl-off: #e6e6e6;
+  --liqe-track: rgba(0, 0, 0, .1);
+  --liqe-ctl-fill: #ececec;
+  --liqe-ctl-text: rgba(0, 0, 0, .85);
+  --liqe-seg-sep: rgba(0, 0, 0, .23);
+  --liqe-press: rgba(0, 0, 0, .08);
+  --liqe-progress-track: #f0f0f0;
+  --liqe-knob-shadow: 0 0 0 0.5px rgba(0, 0, 0, .14), 0 1px 2px rgba(0, 0, 0, .14), 0 2px 6px rgba(0, 0, 0, .08);
 }
 .liqe-ctl-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
 
@@ -157,14 +190,14 @@
   background: color-mix(in srgb, #fff calc(var(--liqe-lens, 0) * 10%), var(--liqe-track));
   transition: background-color .17s ease;
 }
-.liqe-switch.is-on .liqe-switch-track { background: color-mix(in srgb, #fff calc(var(--liqe-lens, 0) * 10%), #137cff); }
+.liqe-switch.is-on .liqe-switch-track { background: color-mix(in srgb, #fff calc(var(--liqe-lens, 0) * 10%), var(--liqe-accent-on)); }
 .liqe-knob { position: absolute; transform-origin: 50% 50%; pointer-events: none; }
 .liqe-knob--sw { left: -8px; top: -4.5px; width: 52px; height: 33px; border-radius: 16.5px; --r: 16.5px; }
 .liqe-switch--small { width: 44px; height: 20px; }
 .liqe-switch--small .liqe-switch-track { border-radius: 10px; }
 .liqe-switch--small .liqe-knob--sw { left: -6px; top: -3.5px; width: 42px; height: 26.5px; border-radius: 13.25px; --r: 13.25px; }
 .liqe-knob-face, .liqe-knob-glass { position: absolute; inset: 0; border-radius: inherit; }
-.liqe-knob-face { background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .12), 0 0 0.5px rgba(0, 0, 0, .12); }
+.liqe-knob-face { background: #fff; box-shadow: var(--liqe-knob-shadow); }
 .liqe-knob-glass.liqe {
   /* the element reaches 6px past the lens so the outward pull has backdrop to sample; clip-path trims it */
   --liqe-inset: 6; inset: -6px; border-radius: calc(var(--r) + 6px); clip-path: inset(6px round var(--r));
@@ -228,12 +261,12 @@ input.liqe-check:disabled, input.liqe-radio:disabled { opacity: .4; }
 .liqe-segmented label { position: relative; display: flex; }
 .liqe-segmented input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
 .liqe-segmented label > span { display: flex; align-items: center; padding: 0 12.125px; border-radius: 6px; user-select: none; }
-.liqe-segmented label + label > span::before { content: ""; position: absolute; left: -0.5px; top: 5px; bottom: 5px; width: 1px; background: rgba(255, 255, 255, .26); }
+.liqe-segmented label + label > span::before { content: ""; position: absolute; left: -0.5px; top: 5px; bottom: 5px; width: 1px; background: var(--liqe-seg-sep); }
 .liqe-segmented label:has(input:checked) > span, .liqe-segmented label:has(input:checked) + label > span { --sep: 0; }
 .liqe-segmented label:has(input:checked) > span::before, .liqe-segmented label:has(input:checked) + label > span::before,
 .liqe-segmented label:active > span::before, .liqe-segmented label:active + label > span::before { opacity: 0; }
 .liqe-segmented input:checked + span { background: var(--liqe-accent); color: #fff; }
-.liqe-segmented label:active input:not(:checked) + span { background: rgba(255, 255, 255, .15); }
+.liqe-segmented label:active input:not(:checked) + span { background: var(--liqe-press); }
 .liqe-segmented input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--liqe-accent) 50%, transparent); }
 
 /* glass segmented (Liqe.controls upgrades .liqe-segmented): the selected pill is a knob */
@@ -250,13 +283,13 @@ input.liqe-check:disabled, input.liqe-radio:disabled { opacity: .4; }
 
 /* push button: 24 high, radius 6 */
 .liqe-push { -webkit-appearance: none; appearance: none; height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--liqe-ctl-fill); color: var(--liqe-ctl-text); font: var(--liqe-ctl-font); cursor: default; }
-.liqe-push:active { background: color-mix(in srgb, #fff 15%, var(--liqe-ctl-fill)); }
+.liqe-push:active { background: linear-gradient(var(--liqe-press), var(--liqe-press)) var(--liqe-ctl-fill); }
 .liqe-push--default { background: var(--liqe-accent-solid); color: #fff; }
 .liqe-push--default:active { background: color-mix(in srgb, #fff 15%, var(--liqe-accent-solid)); }
 .liqe-push:focus-visible { outline: 3px solid color-mix(in srgb, var(--liqe-accent) 50%, transparent); outline-offset: 1px; }
 
 /* progress: 8 high capsule */
-progress.liqe-progress { -webkit-appearance: none; appearance: none; height: 8px; border: 0; border-radius: 4px; background: #303030; overflow: hidden; vertical-align: middle; }
-progress.liqe-progress::-webkit-progress-bar { background: #303030; border-radius: 4px; }
+progress.liqe-progress { -webkit-appearance: none; appearance: none; height: 8px; border: 0; border-radius: 4px; background: var(--liqe-progress-track); overflow: hidden; vertical-align: middle; }
+progress.liqe-progress::-webkit-progress-bar { background: var(--liqe-progress-track); border-radius: 4px; }
 progress.liqe-progress::-webkit-progress-value { background: var(--liqe-accent-solid); border-radius: 4px; }
 progress.liqe-progress::-moz-progress-bar { background: var(--liqe-accent-solid); border-radius: 4px; }
