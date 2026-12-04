@@ -349,11 +349,14 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
   nav.links a { white-space: nowrap; }
 }
 </style>
+<link rel="stylesheet" href="floura/workspace.css">
+<script src="floura/workspace.js" defer></script>
 
 <header class="top">
   <div class="wrap">
     <a class="wordmark" href="#top">UMake<span>.</span>design</a>
     <nav class="links" aria-label="Sections">
+      <a href="#floura">Floura</a>
       <a href="#manifesto">Manifesto</a>
       <a href="#principles">Principles</a>
       <a href="#liqe">Liqe-Liquid</a>
@@ -377,10 +380,72 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
     </h1>
     <div class="hero-sub">
       <div class="design">Design</div>
-      <p class="thesis">Motion that follows physics, colour that guarantees its contrast, and a system that hands the brand back to whoever makes the thing.</p>
+      <p class="thesis">A design language that adapts to the space and input you have, with visible feedback, readable colour, and room for your product’s own identity.</p>
     </div>
     <div class="hint"><b>Try it</b> Grab a letter and throw it. It springs back with the speed you gave it.</div>
   </div>
+
+  <section id="floura">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label">Floura · v1</span>
+        <h2>One workflow at every width</h2>
+        <p>Floura combines Material’s adaptive layouts with the clear hierarchy and interaction feedback emphasized in Apple’s HIG. The browser demo applies both to the same notes workspace, with a brand you can change independently of the controls.</p>
+      </div>
+
+      <div class="floura-demo">
+        <div class="floura-preview-tools">
+          <label for="floura-width">Preview width
+            <select id="floura-width">
+              <option value="auto">Available space</option>
+              <option value="compact">Compact</option>
+              <option value="wide">Wide</option>
+            </select>
+          </label>
+          <label for="floura-voice">Product theme
+            <select id="floura-voice">
+              <option value="grove">Grove</option>
+              <option value="signal">Signal</option>
+            </select>
+          </label>
+        </div>
+        <div class="floura-viewport" data-width="auto">
+          <div class="floura-workspace" data-voice="grove" aria-label="Field notes demo">
+            <div class="floura-workspace-header">Field notes</div>
+            <div class="floura-panes">
+              <nav class="floura-list" aria-label="Notes">
+                <strong>Notes</strong>
+                <ul>
+                  <li><button type="button" data-note="Keep the path clear from the entrance to the reading room. Put the welcome desk beside the doorway so visitors can choose whether to stop."><span>Library entrance</span><small></small></button></li>
+                  <li><button type="button" data-note="Reserve the shaded benches for longer stops and leave a clear route past the garden beds."><span>Courtyard seating</span><small></small></button></li>
+                  <li><button type="button" data-note="Put the opening hours beside the doors and repeat them at the main path."><span>Workshop signs</span><small></small></button></li>
+                </ul>
+              </nav>
+              <article class="floura-detail" aria-labelledby="floura-note-title">
+                <button type="button" class="floura-back">← Notes</button>
+                <h3 id="floura-note-title" tabindex="-1">Library entrance</h3>
+                <p>Keep the path clear from the entrance to the reading room.</p>
+                <div class="floura-actions">
+                  <button class="floura-primary" type="button">Archive note</button>
+                </div>
+              </article>
+            </div>
+            <div class="floura-feedback">
+              <span class="floura-status" role="status">Select a note to begin.</span>
+              <button class="floura-undo" type="button" hidden>Undo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dl class="floura-standards">
+        <div><dt>Adapt to the space</dt><dd>Below 600 CSS pixels, show one pane with a visible way back. At wider widths, keep the list beside the detail. The selection survives layout changes.</dd></div>
+        <div><dt>Keep actions reachable</dt><dd>Use labeled buttons with 44 CSS pixel targets and visible keyboard focus. Show the result of an action and offer an immediate way to undo it.</dd></div>
+        <div><dt>Give each product its own look</dt><dd>Change type, shape, and accent tokens without changing focus order or what a control does. Choose text and surface colors as pairs.</dd></div>
+      </dl>
+      <p class="note">Design references <a href="https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes">Material layout guidance</a> and <a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-ios">Apple HIG for iOS</a>.</p>
+    </div>
+  </section>
 
   <section id="manifesto">
     <div class="wrap">
@@ -637,9 +702,9 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
         <article class="era">
           <div class="era-top"><h3>Floura</h3><span class="ver">v1</span></div>
           <span class="stat now">Now · this draft</span>
-          <p class="focus">Foundations</p>
+          <p class="focus">Adaptive, brandable foundations</p>
           <ul>
-            <li>Manifesto and principles</li>
+            <li>Compact and wide layouts with shared state</li>
             <li>Type scale, 4&nbsp;pt spacing grid, radius</li>
             <li>Colour with guaranteed contrast</li>
             <li>Basic spring tokens and calm mode</li>
@@ -675,25 +740,20 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
   <section id="compare">
     <div class="wrap">
       <div class="sec-head">
-        <span class="label">Where UMake aims to be different</span>
-        <h2>Learning from the giants</h2>
-        <p>Material Design and Apple's Human Interface Guidelines are excellent and deeply researched. UMake targets the structural gaps that come from who owns them and which platforms they serve.</p>
+        <span class="label">Design influences</span>
+        <h2>What Floura takes from each system</h2>
+        <p>Material gives Floura a model for adaptive layout. Apple’s HIG gives it a model for clear hierarchy, predictable interactions, and feedback. The workspace shows how those choices work together on the web.</p>
       </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th scope="col"></th><th scope="col">Material Design</th><th scope="col">Apple HIG</th><th scope="col">UMake (goal)</th></tr></thead>
+          <thead><tr><th scope="col">Design question</th><th scope="col">What Floura applies</th><th scope="col">How to check it</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Owner</th><td>Google</td><td>Apple</td><td class="us">Community, public proposals</td></tr>
-            <tr><th scope="row">Home platform</th><td>Android first, with web and Flutter</td><td>Apple platforms only</td><td class="us">None. Tokens compile to each platform</td></tr>
-            <tr><th scope="row">Identity</th><td>Strong house look</td><td>Strong platform look</td><td class="us">Structure only; brand is a token file</td></tr>
-            <tr><th scope="row">Motion spec</th><td>Tied to its own components and platform</td><td>Tied to Apple frameworks</td><td class="us">Portable spring tokens with interruption rules</td></tr>
-            <tr><th scope="row">Contrast</th><td>Palette system; checks still on the designer</td><td>Guidance; checks on the designer</td><td class="us">Ratio computed and published per pair</td></tr>
-            <tr><th scope="row">Glass material</th><td>Mostly tonal, opaque surfaces</td><td>Liquid Glass; users report readability issues and rely on Reduce Transparency</td><td class="us">Liqe-Liquid tints itself until text passes against the worst patch behind it</td></tr>
-            <tr><th scope="row">Reduced motion</th><td>Guidance</td><td>System setting plus guidance</td><td class="us">Required calm variant for every pattern</td></tr>
+            <tr><th scope="row">What fits?</th><td>Borrow Material’s layout classes and measure the component’s available space.</td><td class="us">Switch between compact and wide with a note selected.</td></tr>
+            <tr><th scope="row">What just happened?</th><td>Apply the HIG emphasis on clear feedback with labeled actions and explicit status.</td><td class="us">Archive a note, then undo it with the keyboard.</td></tr>
+            <tr><th scope="row">Whose product is this?</th><td>Keep product color, type, and shape in theme tokens. Build the workflow with standard web controls.</td><td class="us">Switch between Grove and Signal. The content, selection, and actions stay in place.</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">This table describes direction, not achievement. UMake is a draft; the right column is a set of promises the project has to earn.</p>
     </div>
   </section>
 

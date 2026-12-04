@@ -12,6 +12,10 @@ UMake Design is a public design system for studying how layout, motion, and mate
 
 Open either HTML page directly in a browser. The demos use a checked-in browser bundle. Chromium supports SVG backdrop refraction. On browsers without that capability, the material falls back to blur and tint.
 
+## Floura
+
+Floura brings Material-inspired adaptive layout and Apple HIG-inspired hierarchy and feedback into a browser-native design system. The [Field notes demo](umake-design.html#floura) switches between a compact single pane and a wide list/detail view. Note selection and archive state survive the switch. Grove and Signal show how type, accent, and shape tokens give the same workflow two product identities. The demo source lives in `floura/`.
+
 ## Liqe-Liquid
 
 Liqe-Liquid is a preview material for interface chrome such as toolbars, floating controls, and sheets. **Meniscus** bends the backdrop near the edge. **Guard** adjusts tint using backdrop samples to preserve legibility. **Viscosity** gives press and drag interactions a spring response. The lab shows the sampled contrast and whether refraction is active.
