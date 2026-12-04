@@ -1540,6 +1540,8 @@
   }
 
   // source/js/control-inputs.js
+  var DRAG_DELAY = 50;
+  var SETTLE2 = { w: 5.5, z: 0.55, c: 0.035 };
   function makeSwitch(input) {
     if (input.__liqe) return input.__liqe;
     var small = input.classList.contains("liqe-switch--small") || input.getAttribute("data-size") === "small";
@@ -1557,24 +1559,21 @@
     var k = new Knob(knobEl("sw"), spec);
     wrap.appendChild(k.el);
     var travel = spec.travel, pos = input.checked ? 1 : 0, vel = 0, target = pos, slideT = 0, from = pos;
-    var dragging = false, sx0 = 0, pos0 = 0, moved = false;
+    var dragging = false, sx0 = 0, moved = false, side = null, delay = SLIDE.delay;
     function sync() {
-      wrap.classList.toggle("is-on", input.checked);
+      wrap.classList.toggle("is-on", side === null ? input.checked : side);
       input.setAttribute("aria-checked", input.checked ? "true" : "false");
     }
-    function slideTo(t) {
+    function slideTo(t, d) {
       from = pos;
       target = t;
       slideT = performance.now();
+      delay = d == null ? SLIDE.delay : d;
       k.kick();
     }
     k.onframe = function(now) {
-      if (dragging) {
-        k.x = pos * travel;
-        return true;
-      }
       if (pos !== target) {
-        var tt = (now - slideT - SLIDE.delay) / 1e3;
+        var tt = (now - slideT - delay) / 1e3;
         if (state.calm) {
           pos = target;
         } else if (tt > 0) {
@@ -1596,22 +1595,26 @@
       dragging = true;
       moved = false;
       sx0 = e.clientX;
-      pos0 = pos;
+      side = null;
       k.press(true);
     });
     wrap.addEventListener("pointermove", function(e) {
       if (!dragging) return;
-      var dx = e.clientX - sx0;
-      if (Math.abs(dx) > 3) moved = true;
-      if (moved) {
-        pos = Math.max(0, Math.min(1, pos0 + dx / travel));
-        k.kick();
+      if (Math.abs(e.clientX - sx0) > 3) moved = true;
+      if (!moved) return;
+      var r = wrap.getBoundingClientRect(), on = e.clientX > r.left + r.width / 2;
+      if (side === null) side = input.checked;
+      if (on !== side) {
+        side = on;
+        sync();
+        slideTo(on ? 1 : 0, DRAG_DELAY);
       }
     });
     function end(e, cancel) {
       if (!dragging) return;
       dragging = false;
-      var next = moved ? pos > 0.5 : !input.checked;
+      var next = moved && side !== null ? side : !input.checked;
+      side = null;
       if (cancel) next = input.checked;
       if (next !== input.checked) {
         input.checked = next;
@@ -1619,7 +1622,8 @@
         input.dispatchEvent(new Event("input", { bubbles: true }));
         input.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      slideTo(input.checked ? 1 : 0);
+      sync();
+      if ((input.checked ? 1 : 0) !== target) slideTo(input.checked ? 1 : 0);
       k.press(false);
     }
     wrap.addEventListener("pointerup", function(e) {
@@ -1639,7 +1643,7 @@
     });
     input.addEventListener("change", function() {
       sync();
-      if (!dragging) slideTo(input.checked ? 1 : 0);
+      if (!dragging && (input.checked ? 1 : 0) !== target) slideTo(input.checked ? 1 : 0);
     });
     sync();
     k.x = pos * travel;
@@ -1662,17 +1666,51 @@
     hideInput(input);
     var k = new Knob(knobEl("sl"), KNOB.sl);
     wrap.appendChild(k.el);
+    var vx = 0, b = 0, bv = 0, lastX = null, lastT = 0, live = false;
     function place() {
       var min = +input.min || 0, max = input.max === "" ? 100 : +input.max, v = (+input.value - min) / (max - min || 1);
       var W = wrap.clientWidth, kw = KNOB.sl.rest[0], x = v * (W - kw);
-      k.x = x;
+      k.base = x;
       fill.style.width = (x + kw / 2).toFixed(2) + "px";
+      k.x = x + b;
       k.paint();
+      if (live) k.kick();
     }
+    k.onframe = function(now) {
+      var x = k.base, dt = lastX === null ? 0 : Math.min(0.05, (now - lastT) / 1e3);
+      if (state.calm || !dt) {
+        b = bv = 0;
+        vx = 0;
+      } else {
+        var v = (x - lastX) / dt, pv = vx;
+        vx += (v - vx) * Math.min(1, dt * 30);
+        if (live) bv -= SETTLE2.c * (vx - pv);
+        var steps = 4, h = dt / steps;
+        for (var i = 0; i < steps; i++) {
+          var a = -SETTLE2.w * SETTLE2.w * b - 2 * SETTLE2.z * SETTLE2.w * bv;
+          bv += a * h;
+          b += bv * h;
+        }
+      }
+      lastX = x;
+      lastT = now;
+      k.x = x + b;
+      var busy = live && (Math.abs(b) > 0.05 || Math.abs(bv) > 0.5 || Math.abs(vx) > 1);
+      if (!busy && !k.down) {
+        live = false;
+        b = bv = 0;
+        lastX = null;
+      }
+      return busy || k.down;
+    };
     input.addEventListener("input", place);
     input.addEventListener("change", place);
     input.addEventListener("pointerdown", function(e) {
-      if (!input.disabled && e.button === 0) k.press(true);
+      if (!input.disabled && e.button === 0) {
+        live = true;
+        lastX = null;
+        k.press(true);
+      }
     });
     function up() {
       k.press(false);
