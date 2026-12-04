@@ -1,0 +1,54 @@
+<meta charset="utf-8">
+<title>Liqe lens comparison</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --surface: #ffffff; }
+  body { margin: 0; background: #1b1b1f; font: 600 15px/1 "Instrument Sans", system-ui, sans-serif; }
+  .stage { position: relative; width: 560px; height: 300px; margin: 20px; overflow: hidden; border-radius: 18px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .row { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 10px; }
+  .cap { height: 52px; --liqe-radius: 26px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .two { width: 140px; gap: 34px; } .one { width: 52px; } .search { flex: 1; justify-content: flex-start; padding-left: 18px; gap: 10px; font-size: 17px; }
+  svg { display: block; }
+</style>
+<link rel="stylesheet" href="../liqe-liquid/source/liqe.css">
+<div class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="row">
+    <div class="liqe cap two" data-ink="auto" data-meniscus="liquid"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor"><circle cx="3" cy="3" r="2.4"/><circle cx="11" cy="3" r="2.4"/><circle cx="19" cy="3" r="2.4"/></svg></div>
+    <div class="liqe cap one" data-ink="auto" data-meniscus="liquid"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2"/></svg></div>
+    <div class="liqe cap search" data-ink="auto" data-meniscus="liquid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</div>
+  </div>
+</div>
+<script src="../liqe-liquid/dist/liqe.js"></script>
+<script>
+  // A photo-like test backdrop: sky, trees, and a building with strong diagonal bands,
+  // the same ingredients as the native Liquid Glass preview.
+  const cv = document.getElementById('cv'), st = document.getElementById('stage');
+  const dpr = 2; cv.width = 560 * dpr; cv.height = 300 * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const sky = g.createLinearGradient(0, 0, 0, 300); sky.addColorStop(0, '#6FA3D8'); sky.addColorStop(1, '#BBD5EE');
+  g.fillStyle = sky; g.fillRect(0, 0, 560, 300);
+  g.fillStyle = 'rgba(255,255,255,.85)'; [[90, 40, 50], [150, 60, 36], [60, 70, 30]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+  g.fillStyle = '#3E6B2E'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(20 + i * 7, 230 + Math.sin(i) * 20, 30, 0, 7); g.fill(); }
+  // building bands
+  for (let i = 0; i < 9; i++) {
+    g.save(); g.translate(250 + i * 40, 0); g.rotate(0.55);
+    g.fillStyle = i % 2 ? '#E7E3DA' : '#3A3B3F'; g.fillRect(0, -60, 22, 420);
+    g.restore();
+  }
+  // sampler for Guard: read the canvas under each probe
+  const small = document.createElement('canvas'); small.width = 56; small.height = 30;
+  const sg = small.getContext('2d', { willReadFrequently: true }); sg.drawImage(cv, 0, 0, 56, 30);
+  const data = sg.getImageData(0, 0, 56, 30).data;
+  const sample = rect => {
+    const s = st.getBoundingClientRect(), out = [];
+    for (let y = Math.floor((rect.top - s.top) / 10); y <= Math.floor((rect.bottom - s.top) / 10); y++)
+      for (let x = Math.floor((rect.left - s.left) / 10); x <= Math.floor((rect.right - s.left) / 10); x++) {
+        if (x < 0 || y < 0 || x >= 56 || y >= 30) continue;
+        const k = (y * 56 + x) * 4; out.push(Liqe.contrast.lum([data[k], data[k + 1], data[k + 2]]));
+      }
+    return out;
+  };
+  document.querySelectorAll('.liqe').forEach(n => Liqe.mount(n, { sample }));
+</script>

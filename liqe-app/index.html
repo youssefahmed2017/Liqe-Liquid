@@ -1,0 +1,619 @@
+<meta charset="utf-8">
+<title>Liqe FM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-bleed scrolling radio app. Content is the colourful layer; every piece of chrome
+   (top bar, play button, mini player, tab bar, now-playing sheet) is Liqe-Liquid glass floating over it. */
+:root {
+  --bg: #F3F1EC;
+  --fg: #12131C;
+  --muted: #5D5F70;
+  --card: #FFFFFF;
+  --line: #DCDAD3;
+  --surface: #FFFFFF;
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Instrument Sans", "Helvetica Neue", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #08090F; --fg: #F1F0F6; --muted: #9EA0B4; --card: #13141D; --line: #23253A; --surface: #13141D; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #08090F; --fg: #F1F0F6; --muted: #9EA0B4; --card: #13141D; --line: #23253A; --surface: #13141D; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: transparent; pointer-events: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #7C78FF; outline-offset: 3px; border-radius: 10px; }
+svg { display: block; }
+
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 92px) calc(env(safe-area-inset-bottom, 0px) + 190px);
+  display: grid; gap: 44px;
+}
+h1, h2, h3 { font-family: var(--f-display); margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 26px; font-weight: 700; }
+.sec { display: grid; gap: 16px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sec-head span { color: var(--muted); font-size: 14px; }
+
+/* glass chrome: placement only; the material comes from liqe.css.
+   The toolbar is a row of separate floating capsules, grouped by purpose, like native toolbars. */
+.toolbar {
+  position: fixed; z-index: 20; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  max-width: 1056px; margin: 0 auto; display: flex; align-items: center; gap: 10px; pointer-events: none;
+}
+.toolbar > * { pointer-events: auto; }
+.cap { height: 52px; --liqe-radius: 26px; display: flex; align-items: center; }
+.brandcap { padding: 0 20px 0 16px; gap: 9px; font-family: var(--f-display); font-weight: 800; font-size: 20px; letter-spacing: -.03em; }
+.brandcap i { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(from 200deg, #FF6B4A, #FFC93C, #2BC4A9, #7C78FF, #FF6B4A); display: block; }
+.navcap { padding: 0 6px; gap: 2px; }
+.navcap a { color: inherit; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: 999px; }
+.navcap a:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.toolbar .spacer { flex: 1; pointer-events: none; }
+.searchcap { padding: 0 20px 0 16px; gap: 10px; font-weight: 600; font-size: 15px; min-width: 200px; }
+.circlecap { width: 52px; justify-content: center; padding: 0; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #7C78FF, #FF6B4A); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; text-shadow: none; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+.icon-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.mini, .tabbar {
+  position: fixed; z-index: 20;
+  left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  max-width: 460px; margin: 0 auto; height: 64px; --liqe-radius: 32px;
+}
+.tabbar { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); display: flex; align-items: stretch; padding: 6px; }
+.mini { bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 8px; cursor: pointer; }
+.mini img { width: 48px; height: 48px; border-radius: 24px; object-fit: cover; flex-shrink: 0; }
+.mini .txt { min-width: 0; flex: 1; line-height: 1.25; }
+.mini .txt b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini .txt small { font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mini .txt small span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.live { width: 7px; height: 7px; border-radius: 50%; background: #FF4D3D; display: inline-block; box-shadow: 0 0 0 0 rgba(255, 77, 61, .6); }
+.playing .live { animation: pulse 1.6s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(255, 77, 61, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 61, 0); } }
+.tab { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 11px; font-weight: 600; border-radius: 26px; min-height: 52px; }
+.tab-ind { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 0; width: 80px; border-radius: 26px; background: color-mix(in srgb, currentColor 14%, transparent); will-change: transform, width; }
+
+.sheet {
+  position: fixed; z-index: 31;
+  left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  max-width: 460px; margin: 0 auto; height: min(84vh, 720px); --liqe-radius: 36px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 16px; padding: 14px 22px 24px;
+  transform-origin: 0 0;
+}
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(4, 5, 12, .38); }
+.sheet-top { display: flex; justify-content: space-between; align-items: center; }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: color-mix(in srgb, currentColor 35%, transparent); margin: 0 auto; }
+.sheet-art { min-height: 0; display: grid; place-items: center; }
+.sheet-art img { width: 100%; max-width: 360px; aspect-ratio: 1; max-height: 100%; object-fit: cover; border-radius: 26px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .5); }
+.sheet h3 { font-size: 26px; font-weight: 800; }
+.sheet .sub { font-weight: 500; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.viz { width: 100%; height: 46px; display: block; }
+.controls { display: flex; justify-content: center; align-items: center; gap: 22px; }
+.ctl { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+.ctl:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ctl.big { width: 76px; height: 76px; background: color-mix(in srgb, currentColor 14%, transparent); }
+
+/* content */
+.hero { position: relative; border-radius: 30px; overflow: hidden; min-height: 340px; aspect-ratio: 16 / 7; max-width: 100%; color: #fff; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.55)); }
+.hero-text { position: absolute; left: 28px; right: 28px; bottom: 26px; display: grid; gap: 6px; max-width: 30ch; }
+.hero-text small { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.hero-text h1 { font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: .98; }
+.hero-text p { margin: 0; font-size: 15px; opacity: .92; }
+/* morphing controls: one glass surface (a Fusion group) that splits into Pause + Next while playing */
+.hero-ctl { position: absolute; right: 26px; bottom: 26px; width: 200px; height: 64px; }
+.hero-glass { position: absolute; left: 0; top: 0; width: 200px; height: 64px; }
+.hero-btn { position: absolute; top: 2px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 30px; }
+#heroPlay { left: 2px; width: 196px; transition: width .45s cubic-bezier(.3,1.2,.5,1); }
+.playing #heroPlay { width: 122px; }
+.hero-next { left: 138px; width: 60px; opacity: 0; pointer-events: none; transition: opacity .2s .15s; }
+.playing .hero-next { opacity: 1; pointer-events: auto; }
+.hero-btn:focus-visible { outline: 3px solid #7C78FF; outline-offset: -3px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 22px 18px; }
+.card { text-align: left; display: grid; gap: 10px; min-width: 0; border-radius: 22px; }
+.card img { width: 100%; aspect-ratio: 1; max-width: 100%; border-radius: 22px; object-fit: cover; transition: transform .25s; }
+.card:hover img { transform: translateY(-3px); }
+.card b { display: block; font-size: 15px; line-height: 1.25; }
+.card span { color: var(--muted); font-size: 13px; }
+.card.on img { outline: 3px solid #7C78FF; outline-offset: 3px; }
+
+.row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.row .card { flex: 0 0 132px; }
+.moods { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.mood { height: 104px; border-radius: 22px; padding: 16px; display: flex; align-items: flex-end; font-family: var(--f-display); font-weight: 700; font-size: 20px; text-align: left; }
+.foot { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 18px; }
+.foot a { color: inherit; }
+
+@media (max-width: 720px) {
+  .navcap { display: none; }
+  .searchcap { min-width: 0; width: 52px; padding: 0; justify-content: center; }
+  .searchcap span { display: none; }
+  .hero { aspect-ratio: auto; min-height: 420px; }
+  .hero-ctl { left: 24px; right: auto; bottom: 24px; }
+  .hero-text { bottom: 100px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* desktop: a magnifying dock replaces the tab bar */
+.dock { position: fixed; z-index: 20; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: 0; right: 0; margin: 0 auto; width: max-content; --liqe-radius: 24px; }
+.dock .liqe-dock-item { width: 48px; height: 48px; }
+@media (max-width: 899px) { .dock { display: none; } }
+@media (min-width: 900px) {
+  .tabbar { display: none; }
+  /* nothing sits directly above the dock, so magnified icons and their label have room */
+  .mini { left: max(12px, env(safe-area-inset-left, 0px)); right: auto; margin: 0; width: min(380px, calc(100vw - 520px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  .dock { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); margin: 0; }
+  .sheet { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); height: min(calc(100vh - 200px), 700px); }
+}
+.bell-dot { position: absolute; top: 12px; right: 13px; width: 9px; height: 9px; border-radius: 50%; background: #FF4D3D; box-shadow: 0 0 0 2px rgba(0,0,0,.2); }
+#bellCap { position: relative; }
+
+/* notification center: glass cards float over a blurred screen (no panel behind them) */
+.nc-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(6, 7, 14, .22); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.nc {
+  position: fixed; z-index: 41; top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: 12px;
+  right: max(12px, env(safe-area-inset-right, 0px)); width: min(380px, calc(100vw - 24px));
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; color: #fff;
+}
+.nc-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 0 10px; }
+.nc-head h3 { font-size: 22px; font-weight: 800; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.nc-x.cap { width: 40px; height: 40px; --liqe-radius: 20px; }
+.nc-list { display: grid; align-content: start; gap: 10px; overflow-y: auto; padding: 2px; }
+.nc-empty { margin: 8px 10px; opacity: .8; }
+.nc-card, .banner .nc-card { --liqe-radius: 22px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 14px; }
+.nc-card img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.nc-txt { min-width: 0; display: grid; gap: 2px; line-height: 1.3; }
+.nc-txt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-txt span { font-size: 13px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nc-card time { font-size: 12px; font-weight: 500; opacity: .85; }
+.banner { position: fixed; z-index: 45; top: calc(env(safe-area-inset-top, 0px) + 76px); right: max(12px, env(safe-area-inset-right, 0px)); width: min(360px, calc(100vw - 24px)); cursor: pointer; }
+</style>
+<link rel="stylesheet" href="../liqe-liquid/source/liqe.css">
+
+<header class="toolbar">
+  <div class="liqe cap brandcap" id="brandCap" data-ink="auto" data-guard="auto" data-meniscus="thick"><i aria-hidden="true"></i>Liqe FM</div>
+  <nav class="liqe cap navcap" id="navCap" aria-label="Sections" data-ink="auto" data-guard="auto" data-meniscus="thick"><a href="#now">Listen now</a><a href="#stations">Stations</a><a href="#moods">Moods</a></nav>
+  <span class="spacer"></span>
+  <button class="liqe cap searchcap" id="searchCap" type="button" aria-label="Search stations" data-ink="auto" data-guard="auto" data-meniscus="thick" data-press="squish" data-ripple><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search stations</span></button>
+  <button class="liqe cap circlecap" id="bellCap" type="button" aria-label="Notifications" data-ink="auto" data-guard="auto" data-meniscus="thick" data-press="squish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-dot" id="bellDot"></span></button>
+  <button class="liqe cap circlecap" id="avatarCap" type="button" aria-label="Account" data-ink="auto" data-guard="auto" data-meniscus="thick" data-press="squish"><span class="avatar" aria-hidden="true">A</span></button>
+</header>
+
+<main class="wrap">
+  <section class="sec" id="now">
+    <div class="hero" id="hero">
+      <img id="heroArt" alt="">
+      <div class="hero-shade" id="heroShade"></div>
+      <div class="hero-text">
+        <small>On air tonight</small>
+        <h1 id="heroTitle">Night Bus 41</h1>
+        <p id="heroSub">Slow synths for the last ride home. Live, generated as you listen.</p>
+      </div>
+      <div class="hero-ctl" id="heroCtl">
+        <div class="liqe hero-glass" id="heroGlass" data-ink="auto" data-guard="auto" data-meniscus="thick">
+          <button class="hero-btn" id="heroPlay" type="button"><svg id="heroIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg><span id="heroLabel">Play</span></button>
+          <button class="hero-btn hero-next" id="heroNext" type="button" aria-label="Next station" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6v12l8.5-6zM14 6v12l8.5-6z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="stations">
+    <div class="sec-head"><h2>Stations for you</h2><span>Every station is generated live in your browser</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="sec" id="recent">
+    <div class="sec-head"><h2>Recently played</h2></div>
+    <div class="row" id="row"></div>
+  </section>
+
+  <section class="sec" id="moods">
+    <div class="sec-head"><h2>Moods</h2></div>
+    <div class="moods" id="moodGrid"></div>
+  </section>
+
+  <footer class="foot">
+    <span>Liqe FM · a demo app built on Liqe-Liquid v0.3, part of <a href="https://claude.ai/artifact/RitSd3wfqXQAp2YJYiVADM" target="_blank" rel="noopener">UMake Design</a></span>
+    <span>Glass chrome adapts its ink to what scrolls beneath it</span>
+  </footer>
+</main>
+
+<div class="liqe mini" id="mini" role="button" tabindex="0" aria-label="Open now playing" data-ink="auto" data-guard="auto" data-meniscus="thick" data-press="squish" data-ripple>
+  <img id="miniArt" alt="">
+  <div class="txt"><b id="miniTitle">Night Bus 41</b><small><span class="live"></span><span id="miniSub">Live · Night synths · 84 BPM</span></small></div>
+  <button class="icon-btn" id="miniPlay" type="button" aria-label="Play"><svg id="miniIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button>
+  <button class="icon-btn" id="miniNext" type="button" aria-label="Next station"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6v12l8.5-6zM14 6v12l8.5-6z"/></svg></button>
+</div>
+
+<nav class="liqe tabbar" id="tabbar" aria-label="Main" data-ink="auto" data-guard="auto" data-meniscus="thick">
+  <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+  <button class="tab" type="button" data-target="now" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Listen</button>
+  <button class="tab" type="button" data-target="stations"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>Stations</button>
+  <button class="tab" type="button" data-target="recent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Recent</button>
+  <button class="tab" type="button" data-target="moods"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Moods</button>
+</nav>
+
+<nav class="liqe liqe-dock dock" id="dock" aria-label="Favourite stations" data-ink="auto" data-guard="auto" data-meniscus="thick"></nav>
+
+<div class="nc-scrim" id="ncScrim" hidden></div>
+<aside class="nc" id="nc" aria-label="Notifications" hidden>
+  <div class="nc-head"><h3>Notifications</h3><button class="liqe cap circlecap nc-x" id="ncClose" type="button" aria-label="Close notifications" data-ink="auto" data-meniscus="thick" data-press="squish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="nc-list" id="ncList"></div>
+</aside>
+<div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="liqe sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Now playing" data-ink="auto" data-guard="auto" data-meniscus="thick" hidden>
+  <div class="sheet-top"><span style="width:44px"></span><span class="grab" aria-hidden="true"></span><button class="icon-btn" id="sheetClose" type="button" aria-label="Close now playing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="sheet-art"><img id="sheetArt" alt=""></div>
+  <div><h3 id="sheetTitle">Night Bus 41</h3><div class="sub"><span class="live"></span><span id="sheetSub">Live · Night synths · 84 BPM</span><span id="onAir" style="margin-left:auto;font-variant-numeric:tabular-nums">00:00</span></div></div>
+  <canvas class="viz" id="viz" aria-hidden="true"></canvas>
+  <div class="controls">
+    <button class="ctl" id="prevBtn" type="button" aria-label="Previous station"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6v12l-8.5-6zM10 6v12l-8.5-6z"/></svg></button>
+    <button class="ctl big" id="sheetPlay" type="button" aria-label="Play"><svg id="sheetIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button>
+    <button class="ctl" id="nextBtn" type="button" aria-label="Next station"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6v12l8.5-6zM14 6v12l8.5-6z"/></svg></button>
+  </div>
+</section>
+
+<script src="../liqe-liquid/dist/liqe.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  Liqe.setCalm(reduce.matches);
+  reduce.addEventListener && reduce.addEventListener('change', e => Liqe.setCalm(e.matches));
+
+  /* ---------- stations ---------- */
+  const STATIONS = [
+    { name: 'Night Bus 41', genre: 'Night synths', bpm: 84, root: 2, sub: 'Slow synths for the last ride home.' },
+    { name: 'Saltwater Tapes', genre: 'Coastal ambient', bpm: 70, root: 7, sub: 'Warm tape hiss and long, slow tides.' },
+    { name: 'Copper Garden', genre: 'Downtempo', bpm: 92, root: 0, sub: 'Brushed percussion in a greenhouse.' },
+    { name: 'Low Orbit', genre: 'Space drone', bpm: 60, root: 5, sub: 'Weightless pads, two hundred miles up.' },
+    { name: 'Paper Lanterns', genre: 'Lo-fi keys', bpm: 78, root: 9, sub: 'Soft keys for slow evenings.' },
+    { name: 'Velvet Static', genre: 'Dream pop', bpm: 96, root: 4, sub: 'Shimmer, haze and a little noise.' },
+    { name: 'Morning Ferry', genre: 'Acoustic drift', bpm: 88, root: 11, sub: 'Plucked strings over open water.' },
+    { name: 'Tidal Clockwork', genre: 'Minimal pulse', bpm: 110, root: 3, sub: 'Patient, interlocking patterns.' },
+    { name: 'Neon Orchard', genre: 'Synthwave', bpm: 104, root: 8, sub: 'Bright arps under city light.' },
+    { name: 'Quiet Mineral', genre: 'Deep focus', bpm: 64, root: 1, sub: 'Stone-still tones for focus.' },
+    { name: 'Afterglow Club', genre: 'Soft house', bpm: 118, root: 6, sub: 'The room after the party.' },
+    { name: 'Rainroom', genre: 'Rain ambient', bpm: 72, root: 10, sub: 'A window, a storm, a slow chord.' }
+  ];
+  const MOODS = [['Focus', '#2BC4A9'], ['Unwind', '#7C78FF'], ['Sunrise', '#FFC93C'], ['Late night', '#1B1D33'], ['Rain', '#5B7C99'], ['Energy', '#FF6B4A'], ['Drift', '#E8D7C3'], ['Deep work', '#0E5E55']];
+
+  function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { let s = seed || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+  // Generative cover art. Returns a data URL and the image's average luminance for Guard.
+  function art(name, w, h) {
+    const r = rng(hash(name)), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), hue = Math.floor(r() * 360), m = Math.min(w, h);
+    const bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, `hsl(${hue} 72% ${28 + r() * 30}%)`);
+    bg.addColorStop(1, `hsl(${(hue + 50 + r() * 90) % 360} 78% ${18 + r() * 40}%)`);
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) {
+      g.globalAlpha = 0.55 + r() * 0.4;
+      g.fillStyle = `hsl(${(hue + r() * 200) % 360} ${60 + r() * 30}% ${35 + r() * 45}%)`;
+      g.beginPath(); g.arc(r() * w, r() * h, (0.12 + r() * 0.34) * m, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 0.6; g.strokeStyle = 'rgba(255,255,255,.75)';
+    for (let i = 0; i < 3; i++) { g.lineWidth = 1 + r() * 3; g.beginPath(); g.arc(r() * w, r() * h, (0.2 + r() * 0.5) * m, 0, Math.PI * 2); g.stroke(); }
+    g.globalAlpha = 0.18; g.fillStyle = '#fff';
+    for (let x = -h; x < w; x += 18 + Math.floor(r() * 18)) { g.save(); g.translate(x, 0); g.rotate(0.6); g.fillRect(0, -h, 3, h * 3); g.restore(); }
+    g.globalAlpha = 1;
+    const s = document.createElement('canvas'); s.width = s.height = 8;
+    const sg = s.getContext('2d'); sg.drawImage(c, 0, 0, 8, 8);
+    const d = sg.getImageData(0, 0, 8, 8).data; let L = 0;
+    const px = i => Liqe.contrast.lum([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+    for (let i = 0; i < 64; i++) L += px(i);
+    // 4×4 luminance grid (each cell averages 2×2 of the 8×8 thumbnail) so Guard reads the exact patch
+    const grid = [];
+    for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 4; gx++) {
+      const i0 = gy * 16 + gx * 2;
+      grid.push(((px(i0) + px(i0 + 1) + px(i0 + 8) + px(i0 + 9)) / 4).toFixed(3));
+    }
+    return { url: c.toDataURL('image/jpeg', 0.88), lum: L / 64, grid: grid.join(','), canvas: c };
+  }
+  const COVERS = new Map();
+  const cover = st => { if (!COVERS.has(st.name)) COVERS.set(st.name, art(st.name, 480, 480)); return COVERS.get(st.name); };
+
+  function card(st, i) {
+    const c = cover(st), b = document.createElement('button');
+    b.type = 'button'; b.className = 'card'; b.dataset.i = i;
+    b.innerHTML = `<img alt="" data-liqe-lum="${c.lum.toFixed(3)}" data-liqe-lum-grid="${c.grid}" src="${c.url}"><div><b></b><span></span></div>`;
+    b.querySelector('b').textContent = st.name;
+    b.querySelector('span').textContent = `${st.genre} · ${st.bpm} BPM`;
+    b.addEventListener('click', () => { select(i); play(); });
+    return b;
+  }
+  STATIONS.forEach((st, i) => $('grid').appendChild(card(st, i)));
+  [5, 2, 9, 0, 7, 11].forEach(i => $('row').appendChild(card(STATIONS[i], i)));
+  MOODS.forEach(([label, col], i) => {
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'mood'; m.textContent = label;
+    m.style.background = col;
+    m.style.color = Liqe.contrast.lum(Liqe.contrast.parseColor(col)) > 0.3 ? '#12131C' : '#FFFFFF';
+    m.addEventListener('click', () => { select((i * 5 + 3) % STATIONS.length); play(); });
+    $('moodGrid').appendChild(m);
+  });
+
+  /* hero: tag the shaded corner under the play button with its real luminance */
+  function heroArt(st) {
+    const a = art(st.name + ' hero', 1200, 520);
+    $('heroArt').src = a.url;
+    const g = a.canvas.getContext('2d'), d = g.getImageData(700, 340, 460, 160).data;
+    let L = 0, n = 0;
+    for (let i = 0; i < d.length; i += 16) { L += Liqe.contrast.lum([d[i] * 0.5, d[i + 1] * 0.5, d[i + 2] * 0.5]); n++; }
+    $('heroShade').dataset.liqeLum = (L / n).toFixed(3);
+  }
+
+  /* ---------- audio: a small generative radio ---------- */
+  let ctx = null, master = null, analyser = null, voice = null, arpTimer = 0, playing = false, current = 0, airStart = 0;
+  const PENTA = [0, 3, 5, 7, 10, 12, 15];
+  function ensureAudio() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0.9;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 256;
+    master.connect(analyser); analyser.connect(ctx.destination);
+  }
+  function startVoice(st) {
+    const t = ctx.currentTime, base = 110 * Math.pow(2, st.root / 12);
+    const out = ctx.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.16, t + 2.2);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.7;
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 0.07; lfoG.gain.value = 420;
+    lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+    lp.connect(out); out.connect(master);
+    const oscs = [0, 7, 12, 15].flatMap(iv => [-6, 6].map(det => {
+      const o = ctx.createOscillator(); o.type = iv === 0 ? 'triangle' : 'sine';
+      o.frequency.value = base * Math.pow(2, iv / 12); o.detune.value = det;
+      const g = ctx.createGain(); g.gain.value = iv === 0 ? 0.22 : 0.12; o.connect(g); g.connect(lp); o.start(); return o;
+    }));
+    const r = rng(hash(st.name + 'arp'));
+    const beat = 60 / st.bpm;
+    arpTimer = setInterval(() => {
+      if (r() < 0.25) return;
+      const n = ctx.currentTime + 0.02, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = base * 2 * Math.pow(2, PENTA[Math.floor(r() * PENTA.length)] / 12);
+      g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(0.07, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + beat * 1.6);
+      o.connect(g); g.connect(out); o.start(n); o.stop(n + beat * 1.7);
+    }, beat * 1000 / 2);
+    return { out, oscs, lfo };
+  }
+  function stopVoice() {
+    clearInterval(arpTimer);
+    if (!voice) return;
+    const v = voice, t = ctx.currentTime;
+    v.out.gain.cancelScheduledValues(t); v.out.gain.setValueAtTime(v.out.gain.value, t); v.out.gain.linearRampToValueAtTime(0, t + 0.6);
+    setTimeout(() => { v.oscs.forEach(o => o.stop()); v.lfo.stop(); v.out.disconnect(); }, 700);
+    voice = null;
+  }
+  function play() {
+    ensureAudio(); if (ctx.state === 'suspended') ctx.resume();
+    stopVoice(); voice = startVoice(STATIONS[current]); playing = true; airStart = performance.now();
+    syncUI();
+  }
+  function pause() { if (ctx) stopVoice(); playing = false; syncUI(); }
+  const toggle = () => (playing ? pause() : play());
+
+  /* ---------- UI state ---------- */
+  const PLAY = 'M7 5.5v13l11-6.5z', PAUSE = 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z';
+  function setIcon(svgId, isPlaying) { $(svgId).innerHTML = `<path d="${isPlaying ? PAUSE : PLAY}"/>`; }
+  function select(i) {
+    current = (i + STATIONS.length) % STATIONS.length;
+    const st = STATIONS[current], c = cover(st);
+    $('miniArt').src = c.url; $('sheetArt').src = c.url;
+    $('miniTitle').textContent = st.name; $('sheetTitle').textContent = st.name; $('heroTitle').textContent = st.name;
+    $('heroSub').textContent = st.sub + ' Live, generated as you listen.';
+    const sub = `Live · ${st.genre} · ${st.bpm} BPM`; $('miniSub').textContent = sub; $('sheetSub').textContent = sub;
+    heroArt(st);
+    document.querySelectorAll('.card').forEach(b => b.classList.toggle('on', +b.dataset.i === current));
+    if (playing) play();
+  }
+  // hero controls: paused = one capsule (the second shape hides inside it); playing = Pause + Next
+  const PAUSED = [{ x: 2, y: 2, w: 196, h: 60 }, { x: 167, y: 31, w: 2, h: 2 }];  // Next waits as a point deep inside the capsule (no bulge), then buds out
+  const PLAYING = [{ x: 2, y: 2, w: 122, h: 60 }, { x: 138, y: 2, w: 60, h: 60 }];
+  const heroFusion = Liqe.group($('heroGlass'), { spacing: 16, blobs: PAUSED, mountOpts: { sample: 'dom' } });
+  let heroState = false;
+  $('heroNext').addEventListener('click', e => { e.stopPropagation(); select(current + 1); });
+  function syncUI() {
+    if (heroState !== playing) { heroState = playing; heroFusion.animateTo(playing ? PLAYING : PAUSED, { k: 260, c: 24 }); $('heroNext').tabIndex = playing ? 0 : -1; }
+    document.body.classList.toggle('playing', playing);
+    setIcon('heroIcon', playing); setIcon('miniIcon', playing); setIcon('sheetIcon', playing);
+    $('heroLabel').textContent = playing ? 'Pause' : 'Play';
+    ['miniPlay', 'sheetPlay'].forEach(id => $(id).setAttribute('aria-label', playing ? 'Pause' : 'Play'));
+  }
+  $('heroPlay').addEventListener('click', toggle);
+  $('miniPlay').addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  $('miniNext').addEventListener('click', e => { e.stopPropagation(); select(current + 1); });
+  $('sheetPlay').addEventListener('click', toggle);
+  $('nextBtn').addEventListener('click', () => select(current + 1));
+  $('prevBtn').addEventListener('click', () => select(current - 1));
+  $('miniNext').addEventListener('click', () => notify(STATIONS[current], 'Now playing'));
+
+  /* ---------- glass ---------- */
+  Liqe.maxRefracting = 14; // small capsules are cheap; the budget protects big panels
+  const glass = ['brandCap', 'navCap', 'searchCap', 'bellCap', 'avatarCap', 'mini', 'tabbar', 'dock', 'sheet'].map($);
+  glass.forEach(n => Liqe.mount(n, { sample: 'dom' }));
+
+  /* tab bar: a tinted pill (not glass: no glass on glass) slides on a spring */
+  const tabs = [...document.querySelectorAll('.tab')], ind = $('tabInd');
+  let ix = 0, iw = 80, ixA = null, iwA = null, iv = 0;
+  const renderInd = () => { const st = Math.min(Math.abs(iv) * 0.03, 18); ind.style.width = (iw + st) + 'px'; ind.style.transform = `translateX(${ix - (iv < 0 ? st : 0)}px)`; };
+  function moveInd(t, instant) {
+    ixA && ixA.stop(); iwA && iwA.stop();
+    if (instant) { ix = t.offsetLeft; iw = t.offsetWidth; iv = 0; renderInd(); return; }
+    ixA = Liqe.spring({ from: ix, to: t.offsetLeft, v: ixA ? ixA.v : 0, k: 340, c: 26, eps: 0.1, onUpdate: (x, v) => { ix = x; iv = v; renderInd(); } });
+    iwA = Liqe.spring({ from: iw, to: t.offsetWidth, k: 340, c: 26, eps: 0.1, onUpdate: w => { iw = w; renderInd(); } });
+  }
+  function setTab(t, instant) {
+    tabs.forEach(x => x.toggleAttribute('aria-current', x === t));
+    if (t.hasAttribute('aria-current')) t.setAttribute('aria-current', 'page');
+    moveInd(t, instant);
+  }
+  tabs.forEach(t => t.addEventListener('click', () => {
+    setTab(t);
+    const el = $(t.dataset.target);
+    window.scrollTo({ top: t.dataset.target === 'now' ? 0 : el.getBoundingClientRect().top + scrollY - 90, behavior: reduce.matches ? 'auto' : 'smooth' });
+  }));
+  requestAnimationFrame(() => setTab(tabs[0], true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTab(tabs.find(t => t.hasAttribute('aria-current')) || tabs[0], true));
+  window.addEventListener('resize', () => setTab(tabs.find(t => t.hasAttribute('aria-current')) || tabs[0], true));
+
+  /* ---------- now-playing sheet: genie in from, and minimize back into, its station ---------- */
+  let vizRaf = 0, sheetBusy = false;
+  const dockShown = () => $('dock').offsetWidth > 0;
+  // minimize target: the playing station's dock icon on desktop, otherwise the mini player
+  function sheetTarget() {
+    if (dockShown()) { const it = $('dock').querySelector(`[data-i="${current}"]`); if (it) return it; }
+    return $('mini');
+  }
+  async function openSheet() {
+    if (sheetBusy || !$('sheet').hidden) return; sheetBusy = true;
+    const sheet = $('sheet'), target = sheetTarget();
+    sheet.hidden = false; $('scrim').hidden = false;
+    Liqe.refresh(sheet);
+    $('scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce.matches ? 140 : 360 });
+    const g = Liqe.genie(sheet, target, { reverse: true });
+    if (!dockShown()) { $('mini').style.visibility = 'hidden'; Liqe.hide($('tabbar')); }
+    await g;
+    if (!dockShown()) { $('mini').hidden = true; $('mini').style.visibility = ''; }
+    $('sheetClose').focus({ preventScroll: true });
+    sheetBusy = false;
+    drawViz();
+  }
+  async function closeSheet() {
+    if (sheetBusy || $('sheet').hidden) return; sheetBusy = true;
+    const sheet = $('sheet');
+    if (!dockShown()) { $('mini').hidden = false; $('mini').style.visibility = 'hidden'; Liqe.refresh($('mini')); }
+    const target = sheetTarget();
+    $('scrim').animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce.matches ? 140 : 420 });
+    await Liqe.genie(sheet, target, { fill: 'forwards' });
+    sheet.hidden = true; sheet.getAnimations().forEach(x => x.cancel());
+    $('scrim').hidden = true; $('mini').style.visibility = '';
+    cancelAnimationFrame(vizRaf);
+    if (!dockShown()) Liqe.show($('tabbar'));
+    (dockShown() ? target : $('mini')).focus({ preventScroll: true });
+    sheetBusy = false;
+  }
+  $('mini').addEventListener('click', openSheet);
+  $('mini').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === $('mini')) { e.preventDefault(); openSheet(); } });
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('scrim').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('nc').hidden) closeNC(); else if (!$('sheet').hidden) closeSheet();
+  });
+
+  /* ---------- dock (desktop): favourite stations, magnifying toward the pointer ---------- */
+  const DOCK = [0, 1, 2, 3, 4, 5, 8, 10];
+  DOCK.forEach(i => {
+    const st = STATIONS[i], b = document.createElement('button');
+    b.type = 'button'; b.className = 'liqe-dock-item'; b.dataset.i = i; b.dataset.label = st.name;
+    b.setAttribute('aria-label', 'Play ' + st.name);
+    b.innerHTML = `<img alt="" src="${cover(st).url}">`;
+    b.addEventListener('click', () => { if (current !== i) { select(i); notify(st, 'Now playing'); } play(); });
+    $('dock').appendChild(b);
+  });
+  Liqe.dock($('dock'), { size: 48, max: 1.5, reach: 2.5 });
+
+  /* ---------- notification center ---------- */
+  const NOTES = [];
+  function clock() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function cardEl(n) {
+    const c = document.createElement('div');
+    c.className = 'liqe nc-card'; c.setAttribute('data-ink', 'auto'); c.setAttribute('data-guard', 'auto'); c.setAttribute('data-meniscus', 'native');
+    c.innerHTML = `<img alt=""><div class="nc-txt"><b></b><span></span></div><time></time>`;
+    c.querySelector('img').src = n.img; c.querySelector('b').textContent = n.title;
+    c.querySelector('span').textContent = n.body; c.querySelector('time').textContent = n.time;
+    return c;
+  }
+  function renderNC() {
+    const list = $('ncList');
+    [...list.children].forEach(ch => Liqe.unmount(ch));
+    list.innerHTML = '';
+    if (!NOTES.length) { list.innerHTML = '<p class="nc-empty">No notifications</p>'; return; }
+    NOTES.slice(0, 6).forEach(n => { const c = cardEl(n); list.appendChild(c); Liqe.mount(c, { sample: 'dom' }); });
+  }
+  function badge() { $('bellDot').hidden = !NOTES.some(n => !n.read); }
+  async function openNC() {
+    if (!$('nc').hidden) return;
+    NOTES.forEach(n => n.read = true); badge();
+    $('ncScrim').hidden = false;
+    $('ncScrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce.matches ? 120 : 300, easing: 'ease-out' });
+    $('nc').hidden = false; renderNC();
+    await Liqe.slideIn($('nc'), 'right');
+    // measure again now the cards have arrived; at mount they were still off-screen
+    [...$('ncList').children].forEach(ch => Liqe.refresh(ch)); Liqe.refresh($('ncClose'));
+    $('ncClose').focus({ preventScroll: true });
+  }
+  async function closeNC() {
+    if ($('nc').hidden) return;
+    $('ncScrim').animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce.matches ? 120 : 260 }).onfinish = () => { $('ncScrim').hidden = true; };
+    await Liqe.slideOut($('nc'), 'right');
+    [...$('ncList').children].forEach(ch => Liqe.unmount(ch));
+    $('bellCap').focus({ preventScroll: true });
+  }
+  Liqe.mount($('ncClose'), { sample: 'dom' });
+  $('bellCap').addEventListener('click', () => ($('nc').hidden ? openNC() : closeNC()));
+  $('ncClose').addEventListener('click', closeNC);
+  $('ncScrim').addEventListener('click', closeNC);
+
+  // a banner slides in from the right for a few seconds, then lands in Notification Center
+  let bannerTimer = 0;
+  function notify(st, title) {
+    const n = { img: cover(st).url, title: title + ': ' + st.name, body: st.sub, time: clock(), read: false };
+    NOTES.unshift(n); badge();
+    if (!$('nc').hidden) { renderNC(); return; }
+    const host = $('banner');
+    [...host.children].forEach(ch => Liqe.unmount(ch));
+    host.innerHTML = ''; const c = cardEl(n); host.appendChild(c);
+    host.hidden = false; Liqe.mount(c, { sample: 'dom' });
+    Liqe.slideIn(host, 'right').then(() => [...host.children].forEach(ch => Liqe.refresh(ch)));
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => Liqe.slideOut(host, 'right').then(() => { [...host.children].forEach(ch => Liqe.unmount(ch)); }), 3600);
+  }
+  $('banner').addEventListener('click', () => { clearTimeout(bannerTimer); $('banner').hidden = true; openNC(); });
+  [[11, 'New station'], [3, 'Back on air']].forEach(([i, t]) => NOTES.push({ img: cover(STATIONS[i]).url, title: t + ': ' + STATIONS[i].name, body: STATIONS[i].sub, time: 'Earlier', read: false }));
+  NOTES.push({ img: cover(STATIONS[9]).url, title: 'Listening streak', body: 'Five evenings in a row. Quiet Mineral is your most played station this week.', time: 'Yesterday', read: false });
+  badge();
+
+  /* live waveform in the sheet, drawn in the sheet's own ink colour */
+  function drawViz() {
+    const cv = $('viz'), g = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
+    const data = new Uint8Array(128);
+    const frame = () => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      g.fillStyle = getComputedStyle($('sheet')).color;
+      if (analyser && playing) analyser.getByteFrequencyData(data); else data.fill(0);
+      const bars = 48, bw = w / bars;
+      for (let i = 0; i < bars; i++) {
+        const v = data[Math.floor(i * 1.6)] / 255, bh = Math.max(3, v * h);
+        g.globalAlpha = 0.35 + v * 0.65;
+        g.beginPath(); g.roundRect(i * bw + 1.5, (h - bh) / 2, bw - 3, bh, 2); g.fill();
+      }
+      const secs = playing ? Math.floor((performance.now() - airStart) / 1000) : 0;
+      $('onAir').textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+      vizRaf = requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(vizRaf); frame();
+  }
+
+  select(0);
+  syncUI();
+})();
+</script>
