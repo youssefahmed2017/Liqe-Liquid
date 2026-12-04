@@ -4,6 +4,8 @@ UMake Design is a public design system for studying how layout, motion, and mate
 
 ## Explore
 
+[Open the live site](https://youssefahmed2017.github.io/UMake-Design/)
+
 - [UMake Design](umake-design.html) contains the design principles, component examples, roadmap, and live material preview.
 - [Liqe-Liquid Lab](liqeliquid-lab.html) lets you compare refraction profiles, change the backdrop, test reduced transparency and calm motion, and try the switch, slider, checkbox, and radio controls.
 - [Liqe-Liquid reference](liqe-liquid/README.md) describes the material, markup, API, and browser fallbacks.
