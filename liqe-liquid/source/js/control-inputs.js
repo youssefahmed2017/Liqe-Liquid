@@ -3,10 +3,11 @@ import { state } from './state.js';
 import { ro } from './surfaces.js';
 
 var DRAG_DELAY = 50;   // ms from the colour flip to the lens starting to slide (3 frames at 60 fps)
-/* Slider settle bounce (measured, macOS 27, fast drag released mid-track): the lens tracks the pointer
-   1:1, and when the pointer stops it carries on ~2pt the way it was going and eases back over ~0.5 s.
-   Modelled as an offset spring kicked by changes in knob velocity (fit rms 0.9 device px). */
-var SETTLE = { w: 5.5, z: 0.55, c: 0.035 };
+/* Slider follow (measured, macOS 27, "Screen Recording 2026-12-04 at 3.39.59 PM", 60 fps, pointer
+   visible): the lens and the blue fill trail the pointer on a spring and glide in when it stops; the
+   gap reaches ~30pt on fast drags. Fit of lens centre to pointer over two drags (rms 2-3pt):
+   w 26 rad/s, z 0.85 (about 0.7% overshoot). At the track ends the lens eases into its stop. */
+var FOLLOW = { w: 26, z: 0.85 };
 
 function makeSwitch(input) {
   if (input.__liqe) return input.__liqe;
@@ -89,32 +90,29 @@ function makeSlider(input) {
   var fill = document.createElement('span'); fill.className = 'liqe-slider-fill'; track.appendChild(fill);
   wrap.appendChild(track); wrap.appendChild(input); hideInput(input);
   var k = new Knob(knobEl('sl'), KNOB.sl); wrap.appendChild(k.el);
-  var vx = 0, b = 0, bv = 0, lastX = null, lastT = 0, live = false;
+  var x = null, xv = 0, lastT = 0, live = false;
+  function paint() { k.x = x; fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + 'px'; k.paint(); }
   function place() {
     var min = +input.min || 0, max = input.max === '' ? 100 : +input.max, v = (+input.value - min) / ((max - min) || 1);
-    var W = wrap.clientWidth, kw = KNOB.sl.rest[0], x = v * (W - kw);
-    k.base = x; fill.style.width = (x + kw / 2).toFixed(2) + 'px';
-    k.x = x + b; k.paint();
-    if (live) k.kick();
+    var W = wrap.clientWidth, kw = KNOB.sl.rest[0];
+    k.base = v * (W - kw);
+    if (live && !state.calm && x !== null) k.kick();
+    else { x = k.base; xv = 0; paint(); }
   }
   k.onframe = function (now) {
-    var x = k.base, dt = lastX === null ? 0 : Math.min(0.05, (now - lastT) / 1000);
-    if (state.calm || !dt) { b = bv = 0; vx = 0; }
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0; lastT = now;
+    if (state.calm || !live) { x = k.base; xv = 0; }
     else {
-      var v = (x - lastX) / dt, pv = vx;
-      vx += (v - vx) * Math.min(1, dt * 30);      // pointer events are coarser than frames
-      if (live) bv -= SETTLE.c * (vx - pv);        // a stop (velocity lost) throws the lens on
       var steps = 4, h = dt / steps;
-      for (var i = 0; i < steps; i++) { var a = -SETTLE.w * SETTLE.w * b - 2 * SETTLE.z * SETTLE.w * bv; bv += a * h; b += bv * h; }
+      for (var i = 0; i < steps; i++) { var a = FOLLOW.w * FOLLOW.w * (k.base - x) - 2 * FOLLOW.z * FOLLOW.w * xv; xv += a * h; x += xv * h; }
     }
-    lastX = x; lastT = now;
-    k.x = x + b;
-    var busy = live && (Math.abs(b) > 0.05 || Math.abs(bv) > 0.5 || Math.abs(vx) > 1);
-    if (!busy && !k.down) { live = false; b = bv = 0; lastX = null; }
+    paint();
+    var busy = live && (Math.abs(k.base - x) > 0.05 || Math.abs(xv) > 0.5);
+    if (!busy && !k.down) { live = false; x = k.base; xv = 0; lastT = 0; paint(); }
     return busy || k.down;
   };
   input.addEventListener('input', place); input.addEventListener('change', place);
-  input.addEventListener('pointerdown', function (e) { if (!input.disabled && e.button === 0) { live = true; lastX = null; k.press(true); } });
+  input.addEventListener('pointerdown', function (e) { if (!input.disabled && e.button === 0) { live = true; lastT = 0; k.press(true); } });
   function up() { k.press(false); }
   input.addEventListener('pointerup', up); input.addEventListener('pointercancel', up); input.addEventListener('lostpointercapture', up);
   if (ro) new ResizeObserver(place).observe(wrap);

@@ -1541,7 +1541,7 @@
 
   // source/js/control-inputs.js
   var DRAG_DELAY = 50;
-  var SETTLE2 = { w: 5.5, z: 0.55, c: 0.035 };
+  var FOLLOW = { w: 26, z: 0.85 };
   function makeSwitch(input) {
     if (input.__liqe) return input.__liqe;
     var small = input.classList.contains("liqe-switch--small") || input.getAttribute("data-size") === "small";
@@ -1666,40 +1666,45 @@
     hideInput(input);
     var k = new Knob(knobEl("sl"), KNOB.sl);
     wrap.appendChild(k.el);
-    var vx = 0, b = 0, bv = 0, lastX = null, lastT = 0, live = false;
+    var x = null, xv = 0, lastT = 0, live = false;
+    function paint() {
+      k.x = x;
+      fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + "px";
+      k.paint();
+    }
     function place() {
       var min = +input.min || 0, max = input.max === "" ? 100 : +input.max, v = (+input.value - min) / (max - min || 1);
-      var W = wrap.clientWidth, kw = KNOB.sl.rest[0], x = v * (W - kw);
-      k.base = x;
-      fill.style.width = (x + kw / 2).toFixed(2) + "px";
-      k.x = x + b;
-      k.paint();
-      if (live) k.kick();
+      var W = wrap.clientWidth, kw = KNOB.sl.rest[0];
+      k.base = v * (W - kw);
+      if (live && !state.calm && x !== null) k.kick();
+      else {
+        x = k.base;
+        xv = 0;
+        paint();
+      }
     }
     k.onframe = function(now) {
-      var x = k.base, dt = lastX === null ? 0 : Math.min(0.05, (now - lastT) / 1e3);
-      if (state.calm || !dt) {
-        b = bv = 0;
-        vx = 0;
+      var dt = lastT ? Math.min(0.05, (now - lastT) / 1e3) : 0;
+      lastT = now;
+      if (state.calm || !live) {
+        x = k.base;
+        xv = 0;
       } else {
-        var v = (x - lastX) / dt, pv = vx;
-        vx += (v - vx) * Math.min(1, dt * 30);
-        if (live) bv -= SETTLE2.c * (vx - pv);
         var steps = 4, h = dt / steps;
         for (var i = 0; i < steps; i++) {
-          var a = -SETTLE2.w * SETTLE2.w * b - 2 * SETTLE2.z * SETTLE2.w * bv;
-          bv += a * h;
-          b += bv * h;
+          var a = FOLLOW.w * FOLLOW.w * (k.base - x) - 2 * FOLLOW.z * FOLLOW.w * xv;
+          xv += a * h;
+          x += xv * h;
         }
       }
-      lastX = x;
-      lastT = now;
-      k.x = x + b;
-      var busy = live && (Math.abs(b) > 0.05 || Math.abs(bv) > 0.5 || Math.abs(vx) > 1);
+      paint();
+      var busy = live && (Math.abs(k.base - x) > 0.05 || Math.abs(xv) > 0.5);
       if (!busy && !k.down) {
         live = false;
-        b = bv = 0;
-        lastX = null;
+        x = k.base;
+        xv = 0;
+        lastT = 0;
+        paint();
       }
       return busy || k.down;
     };
@@ -1708,7 +1713,7 @@
     input.addEventListener("pointerdown", function(e) {
       if (!input.disabled && e.button === 0) {
         live = true;
-        lastX = null;
+        lastT = 0;
         k.press(true);
       }
     });
