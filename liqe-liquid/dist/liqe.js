@@ -1481,6 +1481,7 @@
     this.mounted = false;
     this.x = 0;
     this.y = 0;
+    this.squash = 1;
     this.onframe = null;
   }
   Knob.prototype.press = function(on) {
@@ -1529,6 +1530,8 @@
   Knob.prototype.paint = function() {
     var sp = this.spec, g = this.g;
     var sx = (sp.rest[0] + (sp.lens[0] - sp.rest[0]) * g) / sp.lens[0], sy = (sp.rest[1] + (sp.lens[1] - sp.rest[1]) * g) / sp.lens[1];
+    sx *= this.squash;
+    sy /= this.squash;
     this.el.style.transform = "translate(" + this.x.toFixed(2) + "px," + this.y.toFixed(2) + "px) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
     this.face.style.opacity = this.w.toFixed(3);
     var host = this.el.parentNode || this.el;
@@ -1541,7 +1544,8 @@
 
   // source/js/control-inputs.js
   var DRAG_DELAY = 50;
-  var FOLLOW = { w: 26, z: 0.85 };
+  var FOLLOW = { w: 23, z: 0.8 };
+  var SQUASH = { w: 16.7, z: 0.16, c: 35e-4, lo: 45 / 51, hi: 58 / 51 };
   function makeSwitch(input) {
     if (input.__liqe) return input.__liqe;
     var small = input.classList.contains("liqe-switch--small") || input.getAttribute("data-size") === "small";
@@ -1666,9 +1670,10 @@
     hideInput(input);
     var k = new Knob(knobEl("sl"), KNOB.sl);
     wrap.appendChild(k.el);
-    var x = null, xv = 0, lastT = 0, live = false;
+    var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];
     function paint() {
       k.x = x;
+      k.squash = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
       fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + "px";
       k.paint();
     }
@@ -1676,10 +1681,11 @@
       var min = +input.min || 0, max = input.max === "" ? 100 : +input.max, v = (+input.value - min) / (max - min || 1);
       var W = wrap.clientWidth, kw = KNOB.sl.rest[0];
       k.base = v * (W - kw);
+      k.end = W - kw;
       if (live && !state.calm && x !== null) k.kick();
       else {
         x = k.base;
-        xv = 0;
+        xv = d = dv = 0;
         paint();
       }
     }
@@ -1688,21 +1694,28 @@
       lastT = now;
       if (state.calm || !live) {
         x = k.base;
-        xv = 0;
+        xv = d = dv = 0;
       } else {
         var steps = 4, h = dt / steps;
         for (var i = 0; i < steps; i++) {
           var a = FOLLOW.w * FOLLOW.w * (k.base - x) - 2 * FOLLOW.z * FOLLOW.w * xv;
           xv += a * h;
           x += xv * h;
+          if (x < 0 || x > k.end) {
+            x = Math.max(0, Math.min(k.end, x));
+            xv = 0;
+          }
+          var e = SQUASH.w * SQUASH.w * (SQUASH.c * Math.abs(xv) - d) - 2 * SQUASH.z * SQUASH.w * dv;
+          dv += e * h;
+          d += dv * h;
         }
       }
       paint();
-      var busy = live && (Math.abs(k.base - x) > 0.05 || Math.abs(xv) > 0.5);
+      var busy = live && (Math.abs(k.base - x) > 0.05 || Math.abs(xv) > 0.5 || Math.abs(d) > 0.05 || Math.abs(dv) > 0.5);
       if (!busy && !k.down) {
         live = false;
         x = k.base;
-        xv = 0;
+        xv = d = dv = 0;
         lastT = 0;
         paint();
       }

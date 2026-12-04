@@ -3,11 +3,16 @@ import { state } from './state.js';
 import { ro } from './surfaces.js';
 
 var DRAG_DELAY = 50;   // ms from the colour flip to the lens starting to slide (3 frames at 60 fps)
-/* Slider follow (measured, macOS 27, "Screen Recording 2026-12-04 at 3.39.59 PM", 60 fps, pointer
-   visible): the lens and the blue fill trail the pointer on a spring and glide in when it stops; the
-   gap reaches ~30pt on fast drags. Fit of lens centre to pointer over two drags (rms 2-3pt):
-   w 26 rad/s, z 0.85 (about 0.7% overshoot). At the track ends the lens eases into its stop. */
-var FOLLOW = { w: 26, z: 0.85 };
+/* Slider lens motion, measured from a macOS 27 recording ("Screen Recording 2026-12-04 at 3.39.59 PM",
+   60 fps, 2x, pointer visible), lens rim tracked frame by frame over two drags (125-700, 1110-1495):
+   - FOLLOW: the lens and blue fill trail the pointer on a spring (fit w 22.4 / 23.0, z 0.77 / 0.82,
+     rms 3.5-5.6 device px) and ease into the track ends without passing them.
+   - SQUASH: the lens stretches along the track with its speed and bounces back past round when it
+     brakes: width 51 px pressed, up to 58 px fast, down to 45 px after a stop, height doing the
+     opposite (area kept). A spring on the width, driven by lens speed: w 16.7 rad/s, z 0.16,
+     0.0035 pt of width per pt/s (joint fit rms 2.0 px). Clamped to the measured 45-58 px range. */
+var FOLLOW = { w: 23, z: 0.8 };
+var SQUASH = { w: 16.7, z: 0.16, c: 0.0035, lo: 45 / 51, hi: 58 / 51 };
 
 function makeSwitch(input) {
   if (input.__liqe) return input.__liqe;
@@ -90,25 +95,32 @@ function makeSlider(input) {
   var fill = document.createElement('span'); fill.className = 'liqe-slider-fill'; track.appendChild(fill);
   wrap.appendChild(track); wrap.appendChild(input); hideInput(input);
   var k = new Knob(knobEl('sl'), KNOB.sl); wrap.appendChild(k.el);
-  var x = null, xv = 0, lastT = 0, live = false;
-  function paint() { k.x = x; fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + 'px'; k.paint(); }
+  var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];
+  function paint() {
+    k.x = x; k.squash = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
+    fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + 'px'; k.paint();
+  }
   function place() {
     var min = +input.min || 0, max = input.max === '' ? 100 : +input.max, v = (+input.value - min) / ((max - min) || 1);
     var W = wrap.clientWidth, kw = KNOB.sl.rest[0];
-    k.base = v * (W - kw);
+    k.base = v * (W - kw); k.end = W - kw;
     if (live && !state.calm && x !== null) k.kick();
-    else { x = k.base; xv = 0; paint(); }
+    else { x = k.base; xv = d = dv = 0; paint(); }
   }
   k.onframe = function (now) {
     var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0; lastT = now;
-    if (state.calm || !live) { x = k.base; xv = 0; }
+    if (state.calm || !live) { x = k.base; xv = d = dv = 0; }
     else {
       var steps = 4, h = dt / steps;
-      for (var i = 0; i < steps; i++) { var a = FOLLOW.w * FOLLOW.w * (k.base - x) - 2 * FOLLOW.z * FOLLOW.w * xv; xv += a * h; x += xv * h; }
+      for (var i = 0; i < steps; i++) {
+        var a = FOLLOW.w * FOLLOW.w * (k.base - x) - 2 * FOLLOW.z * FOLLOW.w * xv; xv += a * h; x += xv * h;
+        if (x < 0 || x > k.end) { x = Math.max(0, Math.min(k.end, x)); xv = 0; }
+        var e = SQUASH.w * SQUASH.w * (SQUASH.c * Math.abs(xv) - d) - 2 * SQUASH.z * SQUASH.w * dv; dv += e * h; d += dv * h;
+      }
     }
     paint();
-    var busy = live && (Math.abs(k.base - x) > 0.05 || Math.abs(xv) > 0.5);
-    if (!busy && !k.down) { live = false; x = k.base; xv = 0; lastT = 0; paint(); }
+    var busy = live && (Math.abs(k.base - x) > 0.05 || Math.abs(xv) > 0.5 || Math.abs(d) > 0.05 || Math.abs(dv) > 0.5);
+    if (!busy && !k.down) { live = false; x = k.base; xv = d = dv = 0; lastT = 0; paint(); }
     return busy || k.down;
   };
   input.addEventListener('input', place); input.addEventListener('change', place);

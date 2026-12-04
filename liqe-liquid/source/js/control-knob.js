@@ -44,7 +44,7 @@ function knobEl(kind) {
 function Knob(el, spec) {
   this.el = el; this.spec = spec; this.glass = el.firstChild; this.face = el.lastChild;
   this.g = 0; this.w = 1; this.down = false; this.t0 = 0; this.offG = 0; this.offW = 0; this.raf = 0; this.mounted = false;
-  this.x = 0; this.y = 0; this.onframe = null;
+  this.x = 0; this.y = 0; this.squash = 1; this.onframe = null;
 }
 Knob.prototype.press = function (on) {
   if (on === this.down) return;
@@ -77,6 +77,7 @@ Knob.prototype.frame = function (now) {
 Knob.prototype.paint = function () {
   var sp = this.spec, g = this.g;
   var sx = (sp.rest[0] + (sp.lens[0] - sp.rest[0]) * g) / sp.lens[0], sy = (sp.rest[1] + (sp.lens[1] - sp.rest[1]) * g) / sp.lens[1];
+  sx *= this.squash; sy /= this.squash;   // squash keeps the lens area
   this.el.style.transform = 'translate(' + this.x.toFixed(2) + 'px,' + this.y.toFixed(2) + 'px) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
   this.face.style.opacity = this.w.toFixed(3);
   var host = this.el.parentNode || this.el;
