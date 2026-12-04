@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Liqe controls bench</title>
+<link rel="stylesheet" href="../liqe.css">
+<style>
+html,body{margin:0;background:#1e1e1e;width:720px;height:560px;overflow:hidden;font:13px -apple-system,system-ui;color:rgba(255,255,255,.85)}
+.a{position:absolute}
+label.c{display:inline-flex;align-items:center}
+</style></head><body>
+<div class="a" style="left:43px;top:53px"><input type="checkbox" class="liqe-switch" id="sw1"></div>
+<div class="a" style="left:143px;top:53px"><input type="checkbox" class="liqe-switch" checked id="sw2"></div>
+<div class="a" style="left:248px;top:55px"><input type="checkbox" class="liqe-switch liqe-switch--small"></div>
+<div class="a" style="left:40px;top:124px;width:300px"><input type="range" class="liqe-slider" min="0" max="100" value="40" id="sl"></div>
+<label class="a c" style="left:40px;top:194px"><input type="checkbox" class="liqe-check">Checkbox</label>
+<label class="a c" style="left:180px;top:194px"><input type="checkbox" class="liqe-check" checked>Checked</label>
+<label class="a c" style="left:320px;top:194px"><input type="radio" name="r" class="liqe-radio" checked>Radio</label>
+<label class="a c" style="left:440px;top:194px"><input type="radio" name="r" class="liqe-radio">Radio</label>
+<div class="a liqe-segmented" style="left:40px;top:246px" role="radiogroup">
+ <label><input type="radio" name="s"><span>One</span></label><label><input type="radio" name="s" checked><span>Two</span></label><label><input type="radio" name="s"><span>Three</span></label><label><input type="radio" name="s"><span>Four</span></label></div>
+<button class="a liqe-push" style="left:40px;top:306px">Push</button>
+<button class="a liqe-push liqe-push--default" style="left:160px;top:306px">Default</button>
+<progress class="a liqe-progress" style="left:40px;top:366px;width:300px" max="100" value="45"></progress>
+<script>
+// ?seq=cb0&t=ms: fake clock, press at 0, release (and click) at ?rel= ms, freeze at t
+var Q=new URLSearchParams(location.search);
+if(Q.has('seq')){ var NOW=0, RQ=[]; performance.now=function(){return NOW;};
+  window.requestAnimationFrame=function(f){RQ.push(f);return RQ.length;}; window.cancelAnimationFrame=function(){};
+  window.STEP=function(to){ while(NOW<to){ NOW=Math.min(to,NOW+1000/60); var q=RQ; RQ=[]; q.forEach(function(f){f(NOW);}); } }; }
+</script>
+<script src="../liqe.js"></script>
+<script>Liqe.controls();
+var q=new URLSearchParams(location.search); if(q.has('bg')) document.body.style.background=q.get('bg');
+if(q.has('press')){ var t=q.get('press'), k=(t==='sl'?document.getElementById('sl'):document.getElementById('sw1')).__liqe.knob; k.press(true); if(q.has('full')){ cancelAnimationFrame(k.raf); k.raf=0; k.g=1; k.w=0; k.paint(); document.title=JSON.stringify(Liqe.get(k.glass)); } }
+
+if(Q.has('seq')){ var cb=document.querySelectorAll(Q.get('seq').startsWith('rb')?'input.liqe-radio':'input.liqe-check')[+Q.get('seq').slice(2)], lab=cb.closest('label'), rel=+(Q.get('rel')||250), T=+Q.get('t');
+  lab.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));
+  STEP(Math.min(T,rel));
+  if(T>=rel){ document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); cb.click(); STEP(T); }
+  document.title='t'+T; }
+
+if(Q.has('sg')){ // ?sg=click|drag&t=ms: press "Four" (click) or grab "Two" and drag to "Four" (drag); release at rel
+  var box=document.querySelector('.liqe-segmented'), R=box.getBoundingClientRect(), L=box.querySelectorAll('label'), rel=+(Q.get('rel')||250), T=+Q.get('t');
+  function at(i){ var r=L[i].getBoundingClientRect(); return r.left+r.width/2; }
+  var drag=Q.get('sg')==='drag', x0=drag?at(1):at(3), x1=at(3), y=R.top+12;
+  box.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,clientX:x0,clientY:y,pointerId:1}));
+  var tt=0; while(tt<Math.min(T,rel)){ tt=Math.min(T,rel,tt+1000/60); if(drag&&tt>60){ var f=Math.min(1,(tt-60)/(rel-90)); box.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:x0+(x1-x0)*f,clientY:y,pointerId:1})); } STEP(tt); }
+  if(T>=rel){ box.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:x1,clientY:y,pointerId:1})); STEP(T); }
+  document.title='t'+T; }
+</script></body></html>

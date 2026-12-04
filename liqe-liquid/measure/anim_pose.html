@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../liqe.css">
+<style>html,body{margin:0;width:400px;height:300px;overflow:hidden}
+body{background:repeating-linear-gradient(90deg,#000 0 6px,#fff 6px 12px)}
+#t{position:absolute;left:60px;top:80px;width:280px;height:140px;border-radius:32px}</style></head>
+<body><div id="t" class="liqe" data-meniscus="thick"></div>
+<script src="../liqe.js"></script>
+<script>
+Liqe.autoMount();
+var q=new URLSearchParams(location.search), t=document.getElementById('t');
+if(q.has('lam')) setTimeout(function(){Liqe._pose(t,+q.get('lam'),+q.get('a'),q.get('c')==='1');},50);
+if(q.has('play')) setTimeout(function(){ (q.get('play')==='open'?Liqe.show(t):Liqe.hide(t)).then(function(){document.title='done';}); },50);
+</script></body></html>
