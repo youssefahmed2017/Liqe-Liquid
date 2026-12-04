@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liqe-Liquid Lab · UMake Design</title>
+  <link rel="stylesheet" href="liqe-liquid/source/liqe.css">
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #12131b; color: #f4f1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(68rem, 100% - 2rem); margin: 2rem auto 4rem; }
+    a { color: #d6c7ff; }
+    h1 { font-size: clamp(2.5rem, 8vw, 5rem); line-height: 1; letter-spacing: -.06em; margin: 1.4rem 0 1rem; }
+    h2 { margin: 0 0 1rem; }
+    .settings, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+    .settings label, .controls label { display: inline-flex; align-items: center; gap: .5rem; }
+    select { font: inherit; padding: .4rem; background: #252536; border: 1px solid #82769e; border-radius: .5rem; }
+    :focus-visible { outline: 2px solid #e9dbff; outline-offset: 4px; }
+    .stage {
+      position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
+      min-height: 24rem; margin: 1.25rem 0 .75rem; border-radius: 1.25rem; border: 1px solid #776890;
+    }
+    .pattern { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(8, 1fr); }
+    .pattern span:nth-child(odd) { background: #171127; }
+    .pattern span:nth-child(even) { background: #f3cdff; }
+    .pattern[data-backdrop="color"] span:nth-child(odd) { background: #2447bd; }
+    .pattern[data-backdrop="color"] span:nth-child(even) { background: #f09354; }
+    .sample { padding: .85rem 1.5rem; border-radius: 99px; font: 650 1.05rem system-ui, sans-serif; color: var(--liqe-ink, #fff); cursor: pointer; }
+    output { color: #d9cfea; }
+    .controls-panel { margin-top: 2rem; padding: 1.3rem; border: 1px solid #544862; border-radius: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="umake-design.html">← UMake Design</a>
+    <h1>Liqe-Liquid Lab</h1>
+    <p>Compare refraction profiles and see how Guard responds to a high-contrast backdrop. Press or drag the sample to try Viscosity.</p>
+
+    <div class="settings">
+      <label>Profile
+        <select id="profile">
+          <option value="soft">Soft</option>
+          <option value="deep">Deep</option>
+          <option value="liquid">Liquid</option>
+          <option value="panel">Panel</option>
+          <option value="thick">Thick</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <label>Backdrop
+        <select id="backdrop">
+          <option value="contrast">High contrast</option>
+          <option value="color">Color bands</option>
+        </select>
+      </label>
+      <label><input id="transparency" type="checkbox"> Reduce transparency</label>
+      <label><input id="calm" type="checkbox"> Calm motion</label>
+    </div>
+
+    <div class="stage">
+      <div class="pattern" data-backdrop="contrast" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <button class="liqe sample" type="button" data-guard="auto" data-ink="auto" data-meniscus="soft" data-viscous data-drag="free">Press or drag</button>
+    </div>
+    <output id="results"></output>
+
+    <section class="controls-panel">
+      <h2>Controls</h2>
+      <div class="controls">
+        <label><input type="checkbox" class="liqe-switch" checked> Switch</label>
+        <label>Slider <input type="range" class="liqe-slider" min="0" max="100" value="50"></label>
+        <label><input type="checkbox" class="liqe-check" checked> Checkbox</label>
+        <label><input type="radio" class="liqe-radio" name="example" checked> First</label>
+        <label><input type="radio" class="liqe-radio" name="example"> Second</label>
+      </div>
+    </section>
+  </main>
+  <script src="liqe-liquid/dist/liqe.js"></script>
+  <script>
+    const sample = document.querySelector('.sample');
+    const pattern = document.querySelector('.pattern');
+    const profile = document.querySelector('#profile');
+    const backdrop = document.querySelector('#backdrop');
+    const transparency = document.querySelector('#transparency');
+    const calm = document.querySelector('#calm');
+    const results = document.querySelector('#results');
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+
+    Liqe.mount(sample, { sample: 'dom' });
+    Liqe.controls();
+    transparency.checked = Liqe.reducedTransparency;
+    calm.checked = motionPreference.matches;
+    Liqe.setCalm(calm.checked);
+
+    function updateResults() {
+      const { alpha, ratio, refracting } = Liqe.get(sample);
+      const contrast = Number.isFinite(ratio) ? ratio.toFixed(2) + ':1' : 'unavailable';
+      const status = 'Refraction ' + (refracting ? 'active' : 'off') + ' · Guard tint ' +
+        Math.round(alpha * 100) + '% · Sampled contrast ' + contrast;
+      if (results.value !== status) results.value = status;
+    }
+
+    profile.addEventListener('change', () => {
+      sample.dataset.meniscus = profile.value;
+      Liqe.refresh(sample);
+      updateResults();
+    });
+    backdrop.addEventListener('change', () => {
+      pattern.dataset.backdrop = backdrop.value;
+      Liqe.refresh(sample);
+      updateResults();
+    });
+    transparency.addEventListener('change', () => {
+      Liqe.setReducedTransparency(transparency.checked);
+      updateResults();
+    });
+    calm.addEventListener('change', () => Liqe.setCalm(calm.checked));
+    motionPreference.addEventListener('change', (event) => {
+      calm.checked = event.matches;
+      Liqe.setCalm(event.matches);
+    });
+    const transparencyPreference = matchMedia('(prefers-reduced-transparency: reduce)');
+    transparencyPreference.addEventListener('change', () => {
+      transparency.checked = Liqe.reducedTransparency;
+      updateResults();
+    });
+    updateResults();
+    setInterval(updateResults, 250);
+  </script>
+</body>
+</html>

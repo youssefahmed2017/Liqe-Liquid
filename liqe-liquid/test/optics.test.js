@@ -1,7 +1,7 @@
 // Unit tests for Liqe-Liquid's pure maths. Run: node --test liqe-liquid/test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
+const { buildSync } = require('esbuild');
 const path = require('path');
 const vm = require('vm');
 
@@ -19,7 +19,13 @@ const sandbox = {
 sandbox.window = sandbox;
 sandbox.addEventListener = () => {};
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'liqe.js'), 'utf8'), sandbox);
+const { outputFiles } = buildSync({
+  entryPoints: [path.join(__dirname, '../source/js/main.js')],
+  bundle: true,
+  write: false,
+  format: 'iife'
+});
+vm.runInContext(outputFiles[0].text, sandbox);
 const { edgeOptics, roundedRect, contRect, solveAlpha, worstRatio } = sandbox.Liqe.optics;
 
 test('the flat centre does not bend light', () => {

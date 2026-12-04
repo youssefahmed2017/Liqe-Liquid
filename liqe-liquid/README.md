@@ -2,7 +2,7 @@
 
 A liquid, light-bending surface material for UMake Design. Status: **v0.7 preview**, slated for UMake FliBli (v3).
 
-> Liqe-Liquid is a web UI material in the private UMake Design system inspired by physical optics and modern translucent interface design. It is not affiliated with, endorsed by, or sponsored by Apple Inc. All third-party trademarks belong to their respective owners.
+> Liqe-Liquid is a web UI material in the public UMake Design system inspired by physical optics and modern translucent interface design. It is not affiliated with, endorsed by, or sponsored by Apple Inc. All third-party trademarks belong to their respective owners.
 
 Liqe-Liquid is an original material. It's written from scratch from public optics (refraction, specular reflection, surface tension) and from UMake's own rules. It does not use Apple's code, assets, names, icons, fonts, wallpapers or component layouts.
 
@@ -52,8 +52,8 @@ Refraction uses an SVG `feDisplacementMap` generated at runtime for each surface
 ## Usage (planned API)
 
 ```html
-<link rel="stylesheet" href="liqe.css">
-<script src="liqe.js"></script>
+<link rel="stylesheet" href="liqe-liquid/source/liqe.css">
+<script src="liqe-liquid/dist/liqe.js"></script>
 
 <nav class="liqe" data-guard="auto" data-meniscus="soft" data-viscous>
   …
@@ -76,7 +76,7 @@ Refraction uses an SVG `feDisplacementMap` generated at runtime for each surface
 | `data-drag` | `free`, `snap-y` | Draggable with stretch and wobble. `snap-y` docks top or bottom |
 | `data-dock-gap` | px | Distance from the bottom edge when docked, e.g. to sit above a tab bar |
 
-The base `.liqe` rule uses `:where()` (zero specificity), so your own classes always win for layout. Build: `node liqe-liquid/build.js` inlines both files into the UMake page.
+The base `.liqe` rule uses `:where()` (zero specificity), so your own classes always win for layout. Run `npm --prefix liqe-liquid run build` after editing the JavaScript modules. The demos load the generated bundle and the source stylesheet.
 
 Without a `sample` function, `auto` uses a conservative fixed tint (equivalent to `frost`), because a web page can't read the pixels behind an arbitrary element.
 

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><title>Liqe controls bench</title>
-<link rel="stylesheet" href="../liqe.css">
+<link rel="stylesheet" href="../source/liqe.css">
 <style>
 html,body{margin:0;background:#1e1e1e;width:720px;height:560px;overflow:hidden;font:13px -apple-system,system-ui;color:rgba(255,255,255,.85)}
 .a{position:absolute}
@@ -25,7 +25,7 @@ if(Q.has('seq')){ var NOW=0, RQ=[]; performance.now=function(){return NOW;};
   window.requestAnimationFrame=function(f){RQ.push(f);return RQ.length;}; window.cancelAnimationFrame=function(){};
   window.STEP=function(to){ while(NOW<to){ NOW=Math.min(to,NOW+1000/60); var q=RQ; RQ=[]; q.forEach(function(f){f(NOW);}); } }; }
 </script>
-<script src="../liqe.js"></script>
+<script src="../dist/liqe.js"></script>
 <script>Liqe.controls();
 var q=new URLSearchParams(location.search); if(q.has('bg')) document.body.style.background=q.get('bg');
 if(q.has('press')){ var t=q.get('press'), k=(t==='sl'?document.getElementById('sl'):document.getElementById('sw1')).__liqe.knob; k.press(true); if(q.has('full')){ cancelAnimationFrame(k.raf); k.raf=0; k.g=1; k.w=0; k.paint(); document.title=JSON.stringify(Liqe.get(k.glass)); } }

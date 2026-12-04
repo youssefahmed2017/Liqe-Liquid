@@ -1,5 +1,36 @@
 # UMake Design
 
-UMake Design is a public design system. Open `umake-design.html` in a browser to explore the Floura v1 draft and the Liqe-Liquid preview for FliBli v3.
+UMake Design is a public design system for studying how layout, motion, and materials work together in interfaces. The design site contains the Floura (v1) draft, the roadmap for Flicker (v2) and FliBli (v3), and a live preview of the Liqe-Liquid material planned for FliBli.
 
-After editing the Liqe-Liquid source, run `node liqe-liquid/build.js` to update the preview. Run `node --test liqe-liquid/test/optics.test.js` to check the optics calculations.
+## Explore
+
+- [UMake Design](umake-design.html) contains the design principles, component examples, roadmap, and live material preview.
+- [Liqe-Liquid Lab](liqeliquid-lab.html) lets you compare refraction profiles, change the backdrop, test reduced transparency and calm motion, and try the switch, slider, checkbox, and radio controls.
+- [Liqe-Liquid reference](liqe-liquid/README.md) describes the material, markup, API, and browser fallbacks.
+
+Open either HTML page directly in a browser. The demos use a checked-in browser bundle. Chromium supports SVG backdrop refraction. On browsers without that capability, the material falls back to blur and tint.
+
+## Liqe-Liquid
+
+Liqe-Liquid is a preview material for interface chrome such as toolbars, floating controls, and sheets. **Meniscus** bends the backdrop near the edge. **Guard** adjusts tint using backdrop samples to preserve legibility. **Viscosity** gives press and drag interactions a spring response. The lab shows the sampled contrast and whether refraction is active.
+
+| Path | Purpose |
+| --- | --- |
+| `liqe-liquid/source/js/main.js` | Browser entry point and public `Liqe` API |
+| `liqe-liquid/source/js/` | Profiles, refraction, geometry, Guard, motion, surface lifecycle, and control modules |
+| `liqe-liquid/source/liqe.css` | Material and control styles |
+| `liqe-liquid/dist/liqe.js` | Generated script used by the demos and measurement fixtures |
+| `liqe-liquid/test/` | Tests for optics, contrast, and motion calculations |
+| `liqe-liquid/measure/` | Browser fixtures and scripts used to study visual and motion behavior |
+
+## Work on the project
+
+Install the build tools with Node.js and npm, then build and test from the repository root.
+
+```sh
+npm --prefix liqe-liquid ci
+npm --prefix liqe-liquid run build
+npm --prefix liqe-liquid test
+```
+
+Edit the modules in `liqe-liquid/source/js/` and rebuild the browser bundle after JavaScript changes. Both demos load the stylesheet directly, so CSS changes are visible on reload. For design or API changes, update the relevant demo and the Liqe-Liquid reference alongside the source.
