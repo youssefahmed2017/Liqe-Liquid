@@ -29,6 +29,26 @@ Or from the jsDelivr CDN, no build step:
 
 It needs a browser (it reads `window` and `document` when loaded), so in server-rendered apps import it on the client only.
 
+### Try it in one file
+
+Save this as `test.html` and open it in Chrome. Glass needs something behind it to bend, so give the page a colourful background:
+
+```html
+<!doctype html>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css">
+<script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"></script>
+<style>nav a { color: inherit; text-decoration: none; font: 600 15px system-ui, sans-serif; }</style>
+<!-- data-liqe-lum: the page's average brightness (0 to 1), so Guard can pick the ink; it can't read a gradient -->
+<body data-liqe-lum="0.25" style="margin:0;min-height:100vh;background:linear-gradient(120deg,#ff8a3d,#2447bd)">
+  <nav class="liqe" data-meniscus="native" data-ink="auto" style="margin:40px;padding:12px 24px;border-radius:99px;display:inline-flex;gap:20px">
+    <a href="#">Home</a> <a href="#">Docs</a>
+  </nav>
+  <script>Liqe.mount(document.querySelector('nav'), { sample: 'dom' });</script>
+</body>
+```
+
+Liqe is a browser library, not a command-line tool: install it into your project (`npm i`), not globally, and open it in a page rather than running it with Node.
+
 ![A Liqe-Liquid button on the design site poster. The rim bends the type behind the label.](docs/images/liqe-button.png)
 
 ## What we learned from studying translucent materials
@@ -362,3 +382,7 @@ How it was measured: `measure/ctlprobe.swift` is a native window holding NSSwitc
   - Switch release: lens shrinks over 65–190 ms; white returns over 65–275 ms.
   - Slide: spring with ω 11.5 and ζ 0.69, about 4% overshoot.
   - A quick click only dips the white to about 0.8 and never grows the lens.
+
+## License
+
+MIT © 2026 youssefahmed2017. See [LICENSE](LICENSE).
