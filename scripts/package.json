@@ -1,9 +1,0 @@
-{
-  "name": "umake-screenshot-tools",
-  "private": true,
-  "type": "module",
-  "description": "Headless Chrome capture for the images in docs/images. Not part of the design system build.",
-  "dependencies": {
-    "playwright-core": "1.65.2"
-  }
-}

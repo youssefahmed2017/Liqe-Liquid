@@ -3,10 +3,253 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=umake-design.html">
-  <title>UMake Design</title>
+  <title>Liqe-Liquid: open-source liquid glass for the web</title>
+  <meta name="description" content="Edge refraction, measured macOS 27 glass and controls, and Guard, which keeps text on glass readable. MIT.">
+  <link rel="stylesheet" href="source/liqe.css">
+  <style>
+    :root {
+      --bg: #f6f6f8; --panel: #fff; --ink: #14151c; --muted: #555a6b; --line: #dcdde4; --accent: #2f5bea; --code: #eef0f5;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #101117; --panel: #181a22; --ink: #eceef5; --muted: #a2a7b8; --line: #2b2e3a; --accent: #8fa8ff; --code: #1e212b; color-scheme: dark; } }
+    :root[data-theme="dark"] { --bg: #101117; --panel: #181a22; --ink: #eceef5; --muted: #a2a7b8; --line: #2b2e3a; --accent: #8fa8ff; --code: #1e212b; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); }
+    a { color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    header.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    header.top .in { max-width: 72rem; margin: 0 auto; padding: .6rem 1.25rem; display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+    .brand { font-weight: 800; letter-spacing: -.02em; text-decoration: none; color: var(--ink); font-size: 1.15rem; }
+    header nav { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .93rem; }
+    header nav a { color: var(--muted); text-decoration: none; }
+    header nav a:hover { color: var(--ink); }
+    .theme { margin-left: auto; font: inherit; font-size: .9rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: .3rem .8rem; cursor: pointer; }
+    main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+    section { padding-top: 2.5rem; }
+    h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -.04em; margin: 2.5rem 0 .75rem; }
+    h2 { font-size: 1.6rem; letter-spacing: -.02em; margin: 0 0 .5rem; }
+    h3 { font-size: 1.1rem; margin: 1.5rem 0 .4rem; }
+    .lead { font-size: 1.2rem; color: var(--muted); max-width: 46rem; margin: 0 0 1.25rem; }
+    p, li { max-width: 46rem; }
+    code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: .1em .35em; border-radius: .3em; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem 1.1rem; overflow-x: auto; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: .5rem 0 1rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .cta a { text-decoration: none; padding: .5rem 1rem; border-radius: 99px; border: 1px solid var(--line); color: var(--ink); background: var(--panel); }
+    .cta a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] .cta a.primary { color: #0b0d1a; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cta a.primary { color: #0b0d1a; } }
+
+    /* demo stage: solid colour blocks (Guard's DOM sampler reads them) and big type for the glass to bend */
+    .stage { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.25rem; min-height: 21rem; display: grid; place-items: center; border: 1px solid var(--line); }
+    .scene { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(6, 1fr); }
+    .scene i:nth-child(1) { background: #ff8a3d; } .scene i:nth-child(2) { background: #2447bd; } .scene i:nth-child(3) { background: #f3cdff; }
+    .scene i:nth-child(4) { background: #1d9a6c; } .scene i:nth-child(5) { background: #ffd45e; } .scene i:nth-child(6) { background: #171127; }
+    .scene b { position: absolute; left: 0; right: 0; font: 900 clamp(2.5rem, 9vw, 6rem)/.95 system-ui, sans-serif; letter-spacing: -.04em; color: #fff; white-space: nowrap; mix-blend-mode: difference; }
+    .scene b:nth-of-type(1) { top: 8%; } .scene b:nth-of-type(2) { top: 40%; left: -10%; } .scene b:nth-of-type(3) { top: 72%; left: -4%; }
+    .demo-bar { display: flex; gap: 1.4rem; align-items: center; padding: .7rem 1.4rem; border-radius: 99px; font-weight: 600; }
+    .demo-btn { margin-top: 1.25rem; padding: .8rem 1.6rem; border-radius: 99px; font: 650 1.05rem system-ui, sans-serif; cursor: pointer; }
+    .stage .col { display: grid; justify-items: center; }
+    .picker { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0; }
+    .picker button { font: inherit; font-size: .9rem; padding: .35rem .8rem; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+    .picker button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .readout { font: .85rem ui-monospace, Menlo, monospace; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 1.1rem 1.6rem; align-items: center; padding: 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; }
+    .controls label { display: inline-flex; align-items: center; gap: .5rem; }
+    footer { border-top: 1px solid var(--line); margin-top: 3rem; padding: 1.5rem 1.25rem; color: var(--muted); font-size: .88rem; text-align: center; }
+  </style>
 </head>
 <body>
-  <a href="umake-design.html">Open UMake Design</a>
+<header class="top"><div class="in">
+  <a class="brand" href="#top">Liqe-Liquid</a>
+  <nav aria-label="Sections">
+    <a href="#start">Get started</a><a href="#materials">Materials</a><a href="#guard">Guard</a><a href="#theme">Light &amp; dark</a>
+    <a href="#controls">Controls</a><a href="#api">API</a><a href="#a11y">Accessibility</a><a href="#support">Browsers</a>
+    <a href="lab.html">Lab</a><a href="https://github.com/youssefahmed2017/UMake-Design">GitHub</a>
+  </nav>
+  <button class="theme" id="theme" type="button">Theme: dark</button>
+</div></header>
+
+<main id="top">
+  <h1>Liquid glass for the web.<br>Open source, readable, measured.</h1>
+  <p class="lead">Liqe-Liquid bends light at the edge of your UI, keeps text on it readable on its own, and moves like system glass. Its look and motion are measured from macOS 27, frame by frame, then improved where the web can do better.</p>
+  <div class="cta"><a class="primary" href="#start">Get started</a><a href="lab.html">Open the lab</a><a href="https://www.npmjs.com/package/@liqeliquid/liqe-liquid">npm</a></div>
+
+  <div class="stage" id="hero">
+    <div class="scene" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b>LIQUID GLASS LIQUID</b><b>REFRACTION GUARD</b><b>MENISCUS LIQE LIQE</b></div>
+    <div class="col">
+      <nav class="liqe demo-bar" data-meniscus="native" data-ink="auto" aria-label="Demo toolbar"><span>Library</span><span>Browse</span><span>Radio</span><span>Search</span></nav>
+      <button class="liqe demo-btn" type="button" data-meniscus="native" data-ink="auto" data-viscous>Press me</button>
+    </div>
+  </div>
+  <p class="readout" id="heroOut"></p>
+
+  <section id="start">
+    <h2>Get started</h2>
+    <h3>npm</h3>
+    <pre><code>npm i @liqeliquid/liqe-liquid</code></pre>
+    <pre><code>import Liqe from '@liqeliquid/liqe-liquid';   // also sets window.Liqe
+import '@liqeliquid/liqe-liquid/liqe.css';   // or link the file
+
+Liqe.autoMount();   // every .liqe on the page
+Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</code></pre>
+    <h3>CDN (jsDelivr)</h3>
+    <pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"&gt;&lt;/script&gt;</code></pre>
+    <h3>Your first surface</h3>
+    <pre><code>&lt;nav class="liqe" data-meniscus="native" data-ink="auto"&gt;
+  &lt;a href="/"&gt;Home&lt;/a&gt; &lt;a href="/docs"&gt;Docs&lt;/a&gt;
+&lt;/nav&gt;
+&lt;script&gt;Liqe.mount(document.querySelector('nav'), { sample: 'dom' });&lt;/script&gt;</code></pre>
+    <p>It runs in the browser (it reads <code>window</code> and <code>document</code> when loaded). In server-rendered apps, import it on the client only.</p>
+  </section>
+
+  <section id="materials">
+    <h2>Materials</h2>
+    <p>Pick a material with <code>data-meniscus</code>. The native ones are measured from Apple's own glass; the others are Liqe's own looks.</p>
+    <div class="picker" id="matPick" role="group" aria-label="Material">
+      <button type="button" data-v="native" aria-pressed="true">native</button><button type="button" data-v="native-clear">native-clear</button>
+      <button type="button" data-v="thick">thick</button><button type="button" data-v="liquid">liquid</button><button type="button" data-v="soft">soft</button>
+      <button type="button" data-v="deep">deep</button><button type="button" data-v="panel">panel</button><button type="button" data-v="off">off</button>
+    </div>
+    <div class="stage">
+      <div class="scene" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b>LIQUID GLASS LIQUID</b><b>REFRACTION GUARD</b><b>MENISCUS LIQE LIQE</b></div>
+      <button class="liqe demo-btn" id="matDemo" type="button" data-meniscus="native" data-ink="auto" data-viscous>Sample surface</button>
+    </div>
+    <table>
+      <tr><th>Value</th><th>What it is</th></tr>
+      <tr><td><code>native</code></td><td>Regular system glass (toolbars, buttons): measured warp, adaptive tone, rim. Follows light and dark.</td></tr>
+      <tr><td><code>native-clear</code></td><td>Clear system glass: lighter veil, stronger blur. Follows light and dark.</td></tr>
+      <tr><td><code>thick</code></td><td>Control Center tiles: a hard 14 px bezel, bright top and bottom rim. The same in both themes, as on macOS.</td></tr>
+      <tr><td><code>liquid</code></td><td>A full-height lens for floating controls.</td></tr>
+      <tr><td><code>soft</code>, <code>deep</code>, <code>panel</code></td><td>Liqe's own rim lenses, from subtle to strong; <code>panel</code> for sheets and sidebars.</td></tr>
+      <tr><td><code>off</code></td><td>Blur and tint only.</td></tr>
+    </table>
+    <p>Other attributes: <code>data-viscous</code> (press dip and spring release), <code>data-drag="free|snap-y"</code> (draggable), <code>data-edge="lip"</code> (a bright edge lip on native glass).</p>
+  </section>
+
+  <section id="guard">
+    <h2>Guard: text stays readable</h2>
+    <p>Glass is only useful if you can read what's on it. Guard samples what's behind each surface and checks text against the <em>worst</em> patch, not the average, through what the glass actually shows. It then picks the ink and adds just enough tint to reach 4.5:1 (3:1 for large text and icons).</p>
+    <table>
+      <tr><th>Attribute / option</th><th>Effect</th></tr>
+      <tr><td><code>data-ink="auto"</code></td><td>Switches between light and dark ink, the way system glass does, instead of fogging the glass.</td></tr>
+      <tr><td><code>data-guard</code></td><td><code>auto</code> (default) solves for the target; <code>clear</code>, <code>tint</code>, <code>frost</code>, <code>solid</code> fix the tint.</td></tr>
+      <tr><td><code>sample: 'dom'</code></td><td>Reads solid colours under the surface (or <code>data-liqe-lum</code> / <code>data-liqe-lum-grid</code> on images and canvases).</td></tr>
+      <tr><td><code>sample: rect =&gt; [...]</code></td><td>Your own luminance samples (0 to 1) for a canvas, video or image you control.</td></tr>
+    </table>
+    <h3>Label levels</h3>
+    <p>Secondary text on glass takes the system's vibrancy (the glass shifted toward the ink), and Guard keeps it legible: <code>.liqe-secondary</code> at 4.5:1, <code>.liqe-tertiary</code> and <code>.liqe-quaternary</code> at 3:1 for icons, large text and placeholders.</p>
+    <pre><code>&lt;div class="liqe" data-meniscus="native" data-ink="auto"&gt;
+  &lt;b&gt;Now playing&lt;/b&gt; &lt;span class="liqe-secondary"&gt;Night Bus 41&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+  </section>
+
+  <section id="theme">
+    <h2>Light &amp; dark</h2>
+    <p>Liqe follows the page: the system setting, or <code>&lt;html data-theme="light"&gt;</code> / <code>"dark"</code>. Native glass turns milky white in light and smoky in dark, measured from macOS. Try the theme button at the top of this page.</p>
+  </section>
+
+  <section id="controls">
+    <h2>Controls</h2>
+    <p>Plain HTML inputs, so keyboards and screen readers work as usual. Call <code>Liqe.controls()</code> once. While pressed, the switch and slider knobs turn into a clear glass lens, as on macOS.</p>
+    <div class="controls">
+      <label><input type="checkbox" class="liqe-switch" checked> Switch</label>
+      <label>Slider <input type="range" class="liqe-slider" min="0" max="100" value="40"></label>
+      <label>Ticks <input type="range" class="liqe-slider" list="docTicks" min="0" max="100" value="60"></label>
+      <datalist id="docTicks"><option value="0"><option value="25"><option value="50"><option value="75"><option value="100"></datalist>
+      <label><input type="checkbox" class="liqe-check" checked> Checkbox</label>
+      <label><input type="radio" class="liqe-radio" name="docR" checked> One</label>
+      <label><input type="radio" class="liqe-radio" name="docR"> Two</label>
+      <button type="button" class="liqe-glass-btn">Glass</button>
+      <button type="button" class="liqe-glass-btn liqe-glass-btn--capsule">Capsule</button>
+      <button type="button" class="liqe-glass-btn liqe-glass-btn--prominent">Prominent</button>
+      <button type="button" class="liqe-push">Cancel</button><button type="button" class="liqe-push liqe-push--default">Save</button>
+      <progress class="liqe-progress" max="100" value="45"></progress>
+    </div>
+    <pre><code>&lt;input type="checkbox" class="liqe-switch"&gt;
+&lt;input type="range" class="liqe-slider" min="0" max="100" value="40"&gt;   &lt;!-- orient="vertical", list="ticks" --&gt;
+&lt;label&gt;&lt;input type="checkbox" class="liqe-check"&gt; Snap to grid&lt;/label&gt;
+&lt;label&gt;&lt;input type="radio" name="r" class="liqe-radio"&gt; Fit&lt;/label&gt;
+&lt;button class="liqe-glass-btn liqe-glass-btn--capsule"&gt;Capsule&lt;/button&gt;   &lt;!-- --prominent for the blue one --&gt;
+&lt;button class="liqe-push liqe-push--default"&gt;Save&lt;/button&gt;
+&lt;progress class="liqe-progress" max="100" value="45"&gt;&lt;/progress&gt;</code></pre>
+  </section>
+
+  <section id="api">
+    <h2>API</h2>
+    <table>
+      <tr><th>Call</th><th>What it does</th></tr>
+      <tr><td><code>Liqe.autoMount(opts?)</code></td><td>Mounts every <code>.liqe</code> element.</td></tr>
+      <tr><td><code>Liqe.mount(el, { sample, target })</code></td><td>Mounts one surface. <code>target</code> is the contrast goal (default 4.5).</td></tr>
+      <tr><td><code>Liqe.unmount(el)</code> · <code>Liqe.refresh(el?)</code></td><td>Remove a surface; recompute after you change its attributes or size.</td></tr>
+      <tr><td><code>Liqe.get(el)</code></td><td><code>{ ink, ratio, alpha, level, refracting }</code>: what Guard decided.</td></tr>
+      <tr><td><code>Liqe.controls(root?)</code></td><td>Upgrades the inputs and glass buttons under <code>root</code>.</td></tr>
+      <tr><td><code>Liqe.show(el)</code> · <code>Liqe.hide(el)</code></td><td>Measured appear and dismiss for <code>thick</code> glass.</td></tr>
+      <tr><td><code>Liqe.group(el, { spacing, blobs })</code></td><td>Liquid morphing: shapes that merge and split like drops.</td></tr>
+      <tr><td><code>Liqe.dock(el)</code> · <code>Liqe.genie</code> · <code>Liqe.slideIn/Out</code> · <code>Liqe.spring</code></td><td>Motion helpers.</td></tr>
+      <tr><td><code>Liqe.setCalm(bool)</code></td><td>Calm motion: no viscosity or refraction movement.</td></tr>
+      <tr><td><code>Liqe.setReducedTransparency(bool)</code></td><td>Solid surfaces (also follows <code>prefers-reduced-transparency</code>).</td></tr>
+      <tr><td><code>Liqe.maxRefracting = n</code></td><td>How many surfaces may refract at once (default 6); the rest blur.</td></tr>
+    </table>
+  </section>
+
+  <section id="a11y">
+    <h2>Accessibility</h2>
+    <ul>
+      <li>Text on glass passes 4.5:1 (3:1 for large text and icons) against the worst backdrop patch, checked by Guard.</li>
+      <li><code>prefers-reduced-transparency</code> makes every surface solid. Wire <code>prefers-reduced-motion</code> to <code>Liqe.setCalm()</code>.</li>
+      <li>Controls are native inputs. Focus rings show for the keyboard only, never on click.</li>
+      <li>One glass layer: never put glass on glass.</li>
+    </ul>
+  </section>
+
+  <section id="support">
+    <h2>Browsers</h2>
+    <table>
+      <tr><th>Feature</th><th>Chrome, Edge, Arc, Opera</th><th>Safari</th><th>Firefox</th></tr>
+      <tr><td>Edge refraction</td><td>Yes</td><td>Blur fallback</td><td>Blur fallback</td></tr>
+      <tr><td>Blur, tint, Guard, controls, motion</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    </table>
+    <p>Refraction uses an SVG displacement map as a backdrop filter, which only Chromium supports today.</p>
+    <h3>How it's measured</h3>
+    <p>Small macOS apps in <a href="https://github.com/youssefahmed2017/UMake-Design/tree/main/measure"><code>measure/</code></a> render real system glass and controls over known backdrops and record them at 60 fps. The numbers, method and accuracy are in the <a href="https://github.com/youssefahmed2017/UMake-Design#readme">README</a>.</p>
+  </section>
+</main>
+
+<footer>Liqe-Liquid · MIT license · Not affiliated with, endorsed by, or sponsored by Apple Inc.</footer>
+
+<script src="dist/liqe.js"></script>
+<script>
+  const root = document.documentElement;
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const themeBtn = document.getElementById('theme');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+  const showTheme = () => { themeBtn.textContent = isDark() ? 'Theme: dark' : 'Theme: light'; };
+  themeBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; showTheme(); });
+  sysDark.addEventListener('change', showTheme);
+  showTheme();
+
+  const calmPref = matchMedia('(prefers-reduced-motion: reduce)');
+  Liqe.setCalm(calmPref.matches);
+  calmPref.addEventListener('change', e => Liqe.setCalm(e.matches));
+  document.querySelectorAll('.liqe').forEach(el => Liqe.mount(el, { sample: 'dom' }));
+  Liqe.controls();
+
+  const mat = document.getElementById('matDemo');
+  document.getElementById('matPick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#matPick button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    mat.dataset.meniscus = b.dataset.v; Liqe.refresh(mat);
+  });
+  const out = document.getElementById('heroOut'), bar = document.querySelector('#hero .liqe');
+  setInterval(() => {
+    const g = Liqe.get(bar); if (!g) return;
+    out.textContent = 'Toolbar: refraction ' + (g.refracting ? 'on' : 'off (blur fallback)') + ' · ink ' + (g.ink || 'fixed') + ' · worst-patch contrast ' + (Number.isFinite(g.ratio) ? g.ratio.toFixed(1) + ':1' : 'n/a');
+  }, 500);
+</script>
 </body>
 </html>

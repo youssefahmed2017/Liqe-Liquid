@@ -37,7 +37,7 @@ function controls(root) {
 }
 
 window.Liqe = {
-  version: '0.7.0-preview',
+  version: '0.7.0',
   supportsRefraction: refractSupported,
   mount: mount,
   controls: controls,

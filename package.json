@@ -1,0 +1,31 @@
+{
+  "name": "@liqeliquid/liqe-liquid",
+  "version": "0.7.0",
+  "description": "Open-source liquid glass for the web: edge refraction, measured macOS 27 materials and controls, and Guard, which keeps text on glass at 4.5:1.",
+  "license": "MIT",
+  "keywords": ["liquid glass", "glassmorphism", "refraction", "backdrop-filter", "ui", "controls", "accessibility", "contrast"],
+  "homepage": "https://youssefahmed2017.github.io/UMake-Design/",
+  "repository": { "type": "git", "url": "git+https://github.com/youssefahmed2017/UMake-Design.git" },
+  "bugs": "https://github.com/youssefahmed2017/UMake-Design/issues",
+  "main": "dist/liqe.js",
+  "module": "dist/liqe.mjs",
+  "style": "source/liqe.css",
+  "jsdelivr": "dist/liqe.js",
+  "unpkg": "dist/liqe.js",
+  "exports": {
+    ".": { "import": "./dist/liqe.mjs", "default": "./dist/liqe.js" },
+    "./liqe.css": "./source/liqe.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": true,
+  "files": ["dist", "source/liqe.css"],
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/*.test.js",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
