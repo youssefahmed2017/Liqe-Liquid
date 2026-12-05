@@ -6,6 +6,8 @@ A liquid, light-bending surface material for UMake Design. Status: **v0.7 previe
 
 Liqe-Liquid is an original material. It's written from scratch from public optics (refraction, specular reflection, surface tension) and from UMake's own rules. It does not use Apple's code, assets, names, icons, fonts, wallpapers or component layouts.
 
+![A Liqe-Liquid button on the design site poster. The rim bends the type behind the label.](../docs/images/liqe-button.png)
+
 ## What we learned from studying translucent materials
 
 Apple's 2025 "Liquid Glass" made a clear case for a material that **bends light at its edges** instead of only blurring it, that picks up **specular highlights** as things move, and that **adapts its tint** to what's behind it. It also showed the main weakness of this style: when the material is transparent enough to look magical, text on it can lose contrast. Users and developers have reported readability problems, and the main fix offered is a system accessibility setting (Reduce Transparency) that users have to find and switch on themselves.
@@ -28,6 +30,8 @@ Liqe-Liquid keeps the good idea (light bending at the edge) and treats the weakn
 - **Guard**: a tint layer whose opacity is computed per frame from sampled backdrop luminance, so the text colour meets the contrast target over the worst sample. Levels: `auto`, `clear`, `tint`, `frost`, `solid`.
 - **Viscosity**: drag and press deform the surface (squash and stretch along the velocity direction), then a spring settles it.
 - **Droplet**: a liqe control can expand into a panel from its own bounds and collapse back into it (UMake's "Cause" principle).
+
+![The design site's grid scene. Grid lines bend as they pass through the button.](../docs/images/liqe-refraction.png)
 
 ## Rules
 
@@ -76,7 +80,7 @@ Refraction uses an SVG `feDisplacementMap` generated at runtime for each surface
 | `data-drag` | `free`, `snap-y` | Draggable with stretch and wobble. `snap-y` docks top or bottom |
 | `data-dock-gap` | px | Distance from the bottom edge when docked, e.g. to sit above a tab bar |
 
-The base `.liqe` rule uses `:where()` (zero specificity), so your own classes always win for layout. Run `npm --prefix liqe-liquid run build` after editing the JavaScript modules. The demos load the generated bundle and the source stylesheet.
+The base `.liqe` rule uses `:where()` (zero specificity), so your own classes always win for layout. Run `npm --prefix liqe-liquid run build` after editing the JavaScript modules. The demos load the generated bundle and the source stylesheet. Pictures in this file are regenerated from the repository root with `bash scripts/update_screenshots.sh`.
 
 Without a `sample` function, `auto` uses a conservative fixed tint (equivalent to `frost`), because a web page can't read the pixels behind an arbitrary element.
 
@@ -150,6 +154,8 @@ What the tests don't cover yet: visual regression and real-browser interaction. 
 
 Built while making **Liqe FM** (`liqe-app/index.html`), a radio web app whose chrome is all Liqe glass.
 
+![Liqe FM. The toolbar, play control, mini player, and station dock are glass over art the page generates.](../docs/images/liqe-fm.png)
+
 - **Adaptive ink** (`data-ink="auto"`): glass stays clear and changes its *text* instead of going opaque. Guard tries light ink on a dark wash and dark ink on a light wash, keeps whichever needs less tint, and only switches when the difference is clear (no flicker). The first ink applies instantly; later changes glide over 0.35 s.
 - **DOM sampler** (`Liqe.mount(el, { sample: 'dom' })`): Guard probes a 6×3 grid under the surface with `elementsFromPoint`, skipping glass. It reads `data-liqe-lum` (average) or `data-liqe-lum-grid` (an N×N patch map, so Guard sees the exact patch under each probe), or falls back to the first solid background colour.
 - **Fast attack, slow release**: tint arrives within a frame or two when text is at risk, and relaxes gently afterwards. Guard runs every 50 ms.
@@ -160,6 +166,8 @@ Built while making **Liqe FM** (`liqe-app/index.html`), a radio web app whose ch
 ## v0.4: matched against native Liquid Glass
 
 Compared frame by frame with a screen recording of macOS 27.2, especially Apple's own Liquid Glass preview in System Settings (Clear setting), and checked side by side in `liqe-app/compare-vs-native.png` using `liqe-app/compare.html`.
+
+![The lens compare page as it renders now: glass capsules over a drawn sky, trees, and diagonal bands. The bands bend through the search capsule.](../docs/images/liqe-lens.png)
 
 - **Full-height lens** (`shape: 1`, `reach: 1`): native capsules bend straight lines into S-curves across their whole height, with only the centre line unshifted. The old squircle rim (bending hugging the edge, flat centre) is still available as `shape: 0`.
 - **Depth scales with size** (`depth`): lens thickness is now a fraction of the curve's width. A fixed px thickness made larger controls look almost flat (about 2 px of shift on a 104 px capsule, against roughly a quarter of the height natively).
@@ -272,6 +280,8 @@ Recorded at 60 fps on macOS 27.2: phase-shifted sine gratings (periods 512 and 9
 Implementation: `pose(s, λ, α, closing)` swaps a displacement map per λ (quantised to 1/40 and cached, about 7 ms to build), mixes the glass over the backdrop in the filter, and sets `--liqe-appear` for the tint, veil, rim and children. `measure/anim_pose.html?lam=&a=&c=` renders any single pose.
 
 ## Controls (`Liqe.controls(root)`), measured from native macOS 27 controls
+
+![The control set on the design site, light appearance: switches, sliders, tick marks, vertical sliders, checkbox, radio, segmented control, push buttons, and a progress bar.](../docs/images/liqe-controls.png)
 
 Markup is plain HTML inputs, so keyboard and screen readers work as usual:
 
