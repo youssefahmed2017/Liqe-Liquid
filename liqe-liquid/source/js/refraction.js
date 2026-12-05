@@ -75,7 +75,7 @@ function nativeDisp(kind, S, dist, lam) {
 }
 // measured veil: grey level and opacity laid over the content, by size
 function nativeVeil(kind, S) {
-  if (kind === 2) return { c: 85, a: 0.281 };
+  if (kind === 2) return state.light ? { c: 220, a: 0.322 } : { c: 85, a: 0.281 };   // light: 71 + 0.678 in
   var pts = [[18, 123, 0.375], [26, 123, 0.375], [36, 116, 0.406], [50, 104, 0.516], [70, 104, 0.531]];
   if (S <= pts[0][0]) return { c: pts[0][1], a: pts[0][2] };
   for (var i = 0; i < pts.length - 1; i++) if (S <= pts[i + 1][0]) {
@@ -90,6 +90,7 @@ function nativeVeil(kind, S) {
 function nativeRimDark(kind, nx) {
   var a = Math.abs(nx);
   if (kind === 3) return 0.6 * Math.pow(a, 5);
+  if (state.light) return 0.75 * (kind === 2 ? 0.55 * Math.pow(a, 2.5) : 0.28 + 0.14 * a * a);   // light: same line, ~0.75x as dark (flat 128 and 255)
   return kind === 2 ? 0.55 * Math.pow(a, 2.5) : 0.28 + 0.14 * a * a;
 }
 // knob lens edge, measured per device pixel inward from the outline (2x): a dark ring two device px
@@ -161,6 +162,7 @@ function nativeTone(S) {
 var NATIVE_ADAPT = {"18":{"C":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0049,0.0237,0.0424,0.0612,0.0799,0.0987,0.1174,0.1362,0.1549,0.1737,0.1924,0.2112,0.2299,0.2487,0.2674,0.2862,0.3049,0.3237,0.3424,0.3612,0.3809,0.4121,0.4394,0.4742,0.5,0.5121,0.5211,0.5285,0.5348,0.541,0.5473,0.5535,0.5598,0.566,0.5723,0.5785,0.5848,0.591,0.5973,0.6035,0.6098,0.616,0.6223,0.6285,0.6348,0.641,0.6473,0.6535,0.6598,0.666,0.6723,0.6785,0.6847,0.691,0.6972,0.7035,0.7097],"U":[0.0784,0.095,0.1116,0.1282,0.1448,0.1595,0.1742,0.1888,0.2035,0.2181,0.2328,0.2474,0.2621,0.2748,0.2875,0.3002,0.3129,0.3265,0.3402,0.3539,0.3676,0.3794,0.3911,0.4029,0.4146,0.4254,0.4362,0.4469,0.4576,0.4675,0.4773,0.487,0.4968,0.5066,0.5163,0.5261,0.5359,0.5448,0.5536,0.5624,0.5712,0.5791,0.5869,0.5948,0.6026,0.6088,0.6146,0.6205,0.6263,0.633,0.6398,0.6467,0.6535,0.6588,0.6637,0.6686,0.6734,0.6783,0.6832,0.6881,0.693,0.6965,0.6996,0.7028,0.7059]},"26":{"C":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0049,0.0237,0.0424,0.0612,0.0799,0.0987,0.1174,0.1362,0.1549,0.1737,0.1924,0.2112,0.2299,0.2487,0.2674,0.2862,0.3049,0.3237,0.3424,0.3612,0.3843,0.4121,0.4382,0.4703,0.5,0.5125,0.5223,0.5296,0.5387,0.541,0.5473,0.5535,0.5598,0.566,0.5723,0.5785,0.5848,0.591,0.5973,0.6035,0.6098,0.616,0.6223,0.6285,0.6348,0.641,0.6473,0.6535,0.6598,0.666,0.6723,0.6785,0.6848,0.691,0.6972,0.7035,0.7097],"U":[0.0784,0.095,0.1116,0.1282,0.1448,0.1595,0.1742,0.1888,0.2035,0.2181,0.2328,0.2474,0.2621,0.2748,0.2875,0.3002,0.3129,0.3265,0.3402,0.3539,0.3676,0.3794,0.3911,0.4029,0.4146,0.4254,0.4362,0.4469,0.4576,0.4675,0.4773,0.487,0.4968,0.5066,0.5163,0.5261,0.5359,0.5448,0.5536,0.5624,0.5712,0.5791,0.5869,0.5948,0.6026,0.6088,0.6146,0.6205,0.6263,0.633,0.6398,0.6467,0.6535,0.6588,0.6637,0.6686,0.6734,0.6783,0.6832,0.6881,0.693,0.6965,0.6996,0.7028,0.7059]},"36":{"C":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0049,0.0237,0.0424,0.0612,0.0799,0.0987,0.1174,0.1362,0.1549,0.1737,0.1924,0.2112,0.2299,0.2487,0.2674,0.2862,0.3049,0.3237,0.3424,0.3612,0.3804,0.4083,0.4395,0.4707,0.5,0.5121,0.5211,0.5286,0.5348,0.5411,0.5473,0.5535,0.5598,0.566,0.5723,0.5785,0.5848,0.591,0.5973,0.6035,0.6098,0.616,0.6223,0.6285,0.6348,0.641,0.6473,0.6535,0.6597,0.666,0.6722,0.6785,0.6847,0.691,0.6972,0.7035,0.7097],"U":[0.0784,0.095,0.1116,0.1282,0.1448,0.1595,0.1742,0.1888,0.2035,0.2172,0.2308,0.2445,0.2582,0.2719,0.2855,0.2992,0.3129,0.3256,0.3383,0.351,0.3637,0.3746,0.3853,0.3961,0.4068,0.4176,0.4283,0.4391,0.4498,0.4597,0.4694,0.4792,0.489,0.4979,0.5067,0.5155,0.5242,0.5322,0.54,0.5478,0.5556,0.5634,0.5713,0.5791,0.5869,0.5931,0.5989,0.6048,0.6107,0.6157,0.6206,0.6255,0.6304,0.6353,0.6401,0.645,0.6499,0.654,0.6579,0.6618,0.6657,0.6683,0.6703,0.6724,0.6745]},"50":{"C":[0.0564,0.069,0.0815,0.094,0.1065,0.119,0.1315,0.1441,0.1566,0.1691,0.1816,0.1941,0.2066,0.2191,0.2317,0.2442,0.2567,0.2692,0.2817,0.2942,0.3067,0.3193,0.3318,0.3443,0.3568,0.3693,0.3818,0.3943,0.4069,0.4278,0.4539,0.4789,0.5,0.5082,0.5145,0.5207,0.5235,0.525,0.5265,0.5281,0.5297,0.5312,0.5328,0.5344,0.5359,0.5375,0.539,0.5406,0.5422,0.5437,0.5453,0.5469,0.5484,0.55,0.5515,0.5531,0.5547,0.5562,0.5578,0.5594,0.5609,0.5625,0.564,0.5656,0.5672],"U":[0.0784,0.095,0.1116,0.1282,0.1448,0.1595,0.1742,0.1888,0.2035,0.2162,0.2289,0.2416,0.2543,0.267,0.2797,0.2924,0.3051,0.3169,0.3286,0.3403,0.352,0.3619,0.3717,0.3815,0.3912,0.401,0.4108,0.4205,0.4303,0.4383,0.4461,0.454,0.4618,0.4687,0.4756,0.4824,0.4892,0.4952,0.5011,0.5069,0.5128,0.5178,0.5227,0.5276,0.5325,0.5366,0.5405,0.5444,0.5483,0.5514,0.5543,0.5573,0.5602,0.5616,0.5625,0.5635,0.5645,0.5655,0.5664,0.5674,0.5684,0.5678,0.5668,0.5657,0.5647]},"70":{"C":[0.0804,0.0929,0.1054,0.1179,0.1304,0.1429,0.1554,0.1679,0.1804,0.1929,0.2054,0.2179,0.2304,0.2429,0.2554,0.2679,0.2804,0.2929,0.3054,0.3179,0.3304,0.3429,0.3554,0.3679,0.3804,0.3929,0.4054,0.4179,0.4304,0.4429,0.4579,0.4793,0.5,0.5082,0.5145,0.516,0.5175,0.5191,0.5206,0.5222,0.5238,0.5253,0.5269,0.5285,0.53,0.5316,0.5331,0.5347,0.5363,0.5378,0.5394,0.541,0.5425,0.5441,0.5456,0.5472,0.5488,0.5503,0.5519,0.5535,0.555,0.5566,0.5581,0.5597,0.5613],"U":[0.0784,0.095,0.1116,0.1282,0.1448,0.1595,0.1742,0.1888,0.2035,0.2162,0.2289,0.2416,0.2543,0.267,0.2797,0.2924,0.3051,0.3169,0.3286,0.3403,0.352,0.3619,0.3717,0.3815,0.3912,0.4001,0.4089,0.4177,0.4265,0.4344,0.4422,0.45,0.4578,0.4648,0.4716,0.4785,0.4853,0.4913,0.4972,0.503,0.5089,0.5139,0.5188,0.5237,0.5286,0.5318,0.5348,0.5377,0.5406,0.5428,0.5447,0.5467,0.5486,0.5498,0.5508,0.5518,0.5527,0.5529,0.5529,0.5529,0.5529,0.5521,0.5511,0.5501,0.549]}};
 var ADAPT_SETS = Object.keys(NATIVE_ADAPT).map(function (k) { return [Number(k), NATIVE_ADAPT[k]]; }).sort(function (a, b) { return a[0] - b[0]; });
 function nativeAdapt(S) {
+  if (state.light) return LIGHT_ADAPT;
   var e = ADAPT_SETS, n = e.length, mix = function (a, b, f) { return a.map(function (v, j) { return v * (1 - f) + b[j] * f; }); };
   if (S <= e[0][0]) return e[0][1];
   if (S >= e[n - 1][0]) return e[n - 1][1];
@@ -170,8 +172,26 @@ function nativeAdapt(S) {
   }
 }
 
-// measured colour retention of regular glass (chroma inside / chroma of the same colour outside)
-function nativeChroma(S) { return S <= 18 ? 1.08 : S <= 36 ? 1.08 - (S - 18) / 18 * 0.015 : S <= 50 ? 1.065 - (S - 36) / 14 * 0.065 : 0.99; }
+// Light appearance (NSApp .aqua), measured with measure/glassprobe.swift: the same SwiftUI .glassEffect shapes
+// as the dark tables (capsules 36-100 pt, a 260x140 rect), whose dark captures reproduce the stored dark tables
+// (regular 20..180 at S 18, clear 24 + 0.719 in). Regular light glass is the same at every size.
+// U: flat greys 0, 16, ..., 240, 255 -> output (out ~ 102 + 0.525 in: a milky veil).
+var LIGHT_FLAT = [102, 111, 120, 128, 137, 146, 155, 163, 171, 180, 188, 196, 205, 213, 221, 229, 236];
+// C: mirror of the dark S 18 curve (light passes brighter detail, compresses darker). shortcut: this probe blurs
+// ~6 px so its stripes can't fit C; the mirror matches the slopes of sharp in-window glass (ctlprobe NSGlassEffectView,
+// light: 0.58 above the local mean, 0.20 below; stored dark C: 0.60 below, 0.24 above). Fit C properly if detail
+// under light glass looks off.
+var LIGHT_ADAPT = (function () {
+  var C = ADAPT_SETS[0][1].C, U = [];
+  for (var i = 0; i <= 64; i++) {
+    var v = i * 4 - (i === 64 ? 1 : 0), j = Math.min(15, Math.floor(v / 16)), x0 = j * 16, x1 = j === 15 ? 255 : x0 + 16;
+    U.push(+((LIGHT_FLAT[j] + (LIGHT_FLAT[j + 1] - LIGHT_FLAT[j]) * (v - x0) / (x1 - x0)) / 255).toFixed(4));
+  }
+  return { C: C.map(function (c, i) { return +(1 - C[64 - i]).toFixed(4); }), U: U };
+})();
+// measured colour retention of regular glass (chroma inside / chroma of the same colour outside);
+// light: ~1.07 at every size (red, green, blue, yellow flats; some channels clip, so approximate)
+function nativeChroma(S) { if (state.light) return 1.07; return S <= 18 ? 1.08 : S <= 36 ? 1.08 - (S - 18) / 18 * 0.015 : S <= 50 ? 1.065 - (S - 36) / 14 * 0.065 : 0.99; }
 
 // Blur (CSS px). Measured from a real macOS 27 screen recording: content scrolling under a toolbar
 // capsule (half-height 18) traced frame by frame back to the uncovered content. Best fit is ~1px:
@@ -352,12 +372,17 @@ function buildFilter(s) {
   // keep the centre optically flat: the rim never covers more than 60% of the half-height
   p.bezel = Math.max(4, Math.min(p.bezel, Math.min(w, h) / 2 * (p.reach || 0.6)));
   if (p.depth > 0) p.thickness = p.depth * p.bezel;
+  s.flat = null;
   if (p.native) {
     var S0 = s.group && s.group.blobs.length ? Math.min(s.group.blobs[0].w, s.group.blobs[0].h) / 2 : Math.min(w, h) / 2, veil = p.native === 2 ? nativeVeil(p.native, S0) : { c: 0, a: 0 };
     p.frost = nativeBlur(p.native, S0);
+    // flat response, for Guard: what a backdrop grey v (0..1, sRGB) looks like through this glass
+    var tbF = p.native === 1 ? nativeAdapt(S0) : null;
+    s.flat = p.native === 1 ? function (v) { var i = Math.max(0, Math.min(64, v * 64)), i0 = Math.min(63, Math.floor(i)); return tbF.U[i0] + (tbF.U[i0 + 1] - tbF.U[i0]) * (i - i0); }
+      : p.native === 2 ? function (v) { return v * (1 - veil.a) + veil.c / 255 * veil.a; } : null;
     s.el.style.setProperty('--liqe-veil', veil.a.toFixed(3));
     s.el.style.setProperty('--liqe-veil-c', Math.round(veil.c) + ',' + Math.round(veil.c) + ',' + Math.round(veil.c));
-    var rimKey = [w, h, r, p.native, window.devicePixelRatio].join('|');
+    var rimKey = [w, h, r, p.native, window.devicePixelRatio, state.light].join('|');
     if (!s.group && s.rimKey !== rimKey) {
       s.rimKey = rimKey;
       s.el.style.setProperty('--liqe-rim-img', 'url(' + makeRim(w, h, r, p.native, Math.max(1, Math.round(window.devicePixelRatio || 1)), p.inset) + ')');
@@ -368,7 +393,7 @@ function buildFilter(s) {
   p.edge = !!(p.native && p.native !== 3 && edgeHost && edgeHost.getAttribute('data-edge') === 'lip');
   p.noEdge = !!(edgeHost && edgeHost.getAttribute('data-edge') === 'none');
   s.el.classList.toggle('liqe--native', !!p.native);
-  var key = [w, h, r, p.thickness, p.ior, p.bezel, p.shape, p.frost, p.dispersion, p.specular, p.sat, p.edge ? 1 : 0, p.noEdge ? 1 : 0, s.group ? s.group.ver : 0].join('|');
+  var key = [w, h, r, p.thickness, p.ior, p.bezel, p.shape, p.frost, p.dispersion, p.specular, p.sat, p.edge ? 1 : 0, p.noEdge ? 1 : 0, s.group ? s.group.ver : 0, state.light ? 1 : 0].join('|');
   s.params = p;
   if (s.key === key) return;
   s.key = key;
@@ -461,4 +486,4 @@ function buildFilter(s) {
   if (s.pose) pose(s, s.pose.lam, s.pose.a, s.pose.closing);
 }
 
-export { buildFilter, edgeOptics, thickDispMap };
+export { buildFilter, edgeOptics, nativeAdapt, nativeVeil, thickDispMap };

@@ -88,6 +88,8 @@ nav.links a:hover { color: var(--ink); }
 .motion-toggle .pip::after { content: ""; position: absolute; top: 3px; left: 17px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-ink); transition: left .2s; }
 .motion-toggle[aria-pressed="true"] .pip { background: var(--line); }
 .motion-toggle[aria-pressed="true"] .pip::after { left: 3px; background: var(--muted); }
+.toggles { margin-left: auto; display: flex; gap: 8px; }
+.toggles .motion-toggle { margin-left: 0; }
 
 /* Hero */
 .hero { padding-block: 72px 56px; }
@@ -369,9 +371,14 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
       <a href="#project">Project</a>
       <a href="liqeliquid-lab.html">Liqe-Liquid Lab</a>
     </nav>
+ <span class="toggles">
     <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">
       <span class="pip" aria-hidden="true"></span><span id="motionLabel">Motion: full</span>
     </button>
+    <button class="motion-toggle" id="themeToggle" type="button" aria-pressed="false">
+      <span class="pip" aria-hidden="true"></span><span id="themeLabel">Theme: dark</span>
+    </button>
+    </span>
   </div>
 </header>
 
@@ -831,6 +838,18 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
   toggle.addEventListener('click', () => { calm = !calm; applyCalm(); });
   reduce.addEventListener && reduce.addEventListener('change', e => { calm = e.matches; applyCalm(); });
   applyCalm();
+
+  // theme: starts from the system setting; the button pins light or dark on <html data-theme> (Liqe follows it)
+  const themeToggle = document.getElementById('themeToggle');
+  const sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+  function showTheme() {
+    themeToggle.setAttribute('aria-pressed', String(!isDark()));
+    document.getElementById('themeLabel').textContent = isDark() ? 'Theme: dark' : 'Theme: light';
+  }
+  themeToggle.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; showTheme(); });
+  sysDark.addEventListener && sysDark.addEventListener('change', showTheme);
+  showTheme();
 
   /* ---------- Spring core ---------- */
   function spring({ from, to, v = 0, k = 420, c = 34, eps = 0.1, onUpdate, onDone }) {

@@ -16,6 +16,16 @@ if (mqT) {
   if (mqT.addEventListener) mqT.addEventListener('change', function (e) { state.reducedT = e.matches; refreshAll(); });
 }
 
+// light or dark, as liqe.css decides it: <html data-theme="light|dark">, else the system preference
+var mqL = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+function readTheme() {
+  var de = document.documentElement, t = de && de.getAttribute('data-theme'), light = t === 'light' || (t !== 'dark' && !!(mqL && mqL.matches));
+  if (light !== state.light) { state.light = light; refreshAll(); }
+}
+readTheme();
+if (mqL && mqL.addEventListener) mqL.addEventListener('change', readTheme);
+if (window.MutationObserver && document.documentElement) new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
 function controls(root) {
   root = root || document;
   root.querySelectorAll('input.liqe-switch').forEach(makeSwitch);

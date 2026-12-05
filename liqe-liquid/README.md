@@ -196,6 +196,7 @@ Compared frame by frame with a screen recording of macOS 27.2, especially Apple'
 - **Clear glass is linear:** `out ≈ 24 + 0.719·in` (a grey-85 veil at 28%).
 - **Rim:** one device pixel just *outside* the edge, multiplicatively darker, depending on which way the edge faces. Regular: about 28% at top and bottom rising to about 42% at the sides; clear: about 0% at top and bottom, about 55% at the sides. Liqe draws it from the distance field at device resolution.
 - **No drop shadow, top sheen or fixed light rim** on a flat backdrop.
+- **Light appearance** (follows the page: `<html data-theme>` or the system setting). Measured with `measure/glassprobe.swift`, which rebuilds the app above; its dark captures reproduce the dark tables exactly. Regular glass turns into a milky veil that's the same at every size, `out ≈ 102 + 0.525·in`, keeping about 1.07× the colour. It's adaptive like dark glass but mirrored: brighter detail passes and darker detail compresses. That curve is the dark one mirrored, checked against the slopes of sharp in-window glass (0.58 / 0.20), not fitted. Clear glass becomes `71 + 0.678·in` (a grey-220 veil at 32%). The rim is the same dark line outside the edge at about 0.75× the strength. Guard judges contrast through the glass, so light glass lifting black to 102 counts. Control Center (`thick`) and the knob lens stay dark-only (not measured in light). Side by side: `measure/frames/light-glass-vs-macos.png`.
 
 ### Accuracy (RMS difference from Apple's capture, grey levels out of 255)
 | Backdrop | Start of this round | Now |

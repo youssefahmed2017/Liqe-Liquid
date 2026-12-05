@@ -175,3 +175,26 @@ test('continuous-corner normals point outward', () => {
   const h = contRect(60, 28, 70, 32, 32);
   assert.ok(h.nx > 0 && h.ny > 0);
 });
+
+// Light appearance tables (measured with measure/glassprobe.swift): bundle the module on its own to reach them
+const light = (() => {
+  const { outputFiles: o } = buildSync({
+    stdin: { contents: "export { nativeAdapt, nativeVeil } from './refraction.js'; export { state } from './state.js';", resolveDir: path.join(__dirname, '../source/js') },
+    bundle: true, write: false, format: 'iife', globalName: 'LT'
+  });
+  vm.runInContext(o[0].text + ';this.LT = LT;', sandbox);
+  return sandbox.LT;
+})();
+
+test('light glass follows the measured flat response and keeps the dark tables', () => {
+  const dark = light.nativeAdapt(22);
+  light.state.light = true;
+  const t = light.nativeAdapt(22), clear = light.nativeVeil(2, 22);
+  light.state.light = false;
+  assert.equal(t.U.length, 65); assert.equal(t.C.length, 65);
+  assert.ok(Math.abs(t.U[0] * 255 - 102) < 0.5 && Math.abs(t.U[64] * 255 - 236) < 0.5, `${t.U[0] * 255} ${t.U[64] * 255}`);
+  assert.ok(Math.abs(t.U[32] * 255 - 171) < 1, `${t.U[32] * 255}`);
+  assert.equal(t.C[32], 0.5);
+  assert.notDeepEqual(t.U, dark.U);
+  assert.ok(Math.abs(clear.a - 0.322) < 1e-9 && Math.abs(clear.c * clear.a - 71) < 0.5);
+});

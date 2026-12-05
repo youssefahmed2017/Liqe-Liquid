@@ -48,6 +48,9 @@ function guard(s, immediate) {
   var cs = getComputedStyle(s.el);
   var samples = null;
   if (s.opts.sample) { try { samples = s.opts.sample(s.el.getBoundingClientRect()); } catch (e) { samples = null; } }
+  // contrast is judged against what the glass shows, not the raw backdrop: light glass lifts black to ~0.4
+  var raw = samples;
+  if (samples && s.flat && s.refracting) samples = samples.map(function (L) { var v = L <= 0.0031308 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - 0.055; return lin(255 * s.flat(v)); });
   var target = s.opts.target || 4.5, glow = s.glows ? PRESS_GLOW : 0, a, textL, tintL;
   var adaptive = s.el.getAttribute('data-ink') === 'auto' && samples && samples.length;
   if (adaptive) {
@@ -58,7 +61,8 @@ function guard(s, immediate) {
       // Measured glass picks its ink from how bright the backdrop is overall (as macOS does),
       // not from the single worst patch: one bright card must not flip a dark bar to dark text
       // and a white wash. Median luminance with a hysteresis band.
-      var srt = samples.slice().sort(function (x, y) { return x - y; }), med = srt[srt.length >> 1];
+      // light: from what the glass shows (raw mid grey reads ~171 there); dark keeps the raw median it was tuned on
+      var srt = (state.light ? samples : raw).slice().sort(function (x, y) { return x - y; }), med = srt[srt.length >> 1];
       want = s.ink === 'dark' ? (med < 0.26 ? 'light' : 'dark') : (med > 0.36 ? 'dark' : 'light');
       if (!s.ink) s.ink = med > 0.31 ? 'dark' : 'light'; else s.ink = want;
     } else if (!s.ink) s.ink = want;
