@@ -51,7 +51,7 @@ function guard(s, immediate) {
   if (s.opts.sample) { try { samples = s.opts.sample(s.el.getBoundingClientRect()); } catch (e) { samples = null; } }
   // contrast is judged against what the glass shows, not the raw backdrop: light glass lifts black to ~0.4
   var raw = samples;
-  if (samples && s.flat && s.refracting) samples = samples.map(function (L) { return lin(255 * s.flat(enc(L))); });
+  if (samples && s.flat) samples = samples.map(function (L) { return lin(255 * s.flat(enc(L))); });
   var target = s.opts.target || 4.5, glow = s.glows ? PRESS_GLOW : 0, a, textL, tintL;
   var adaptive = s.el.getAttribute('data-ink') === 'auto' && samples && samples.length;
   if (adaptive) {

@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { buildFilter, thickDispMap } from './refraction.js';
+import { buildFilter, fallbackVeil, thickDispMap } from './refraction.js';
 import { PROFILES, refractSupported } from './profiles.js';
 import { bindViscosity, dockBottom, render, spring } from './motion.js';
 import { domSampler, guard } from './contrast.js';
@@ -65,9 +65,9 @@ function applyRefraction(s) {
   var rank = 0;
   for (var i = 0; i < surfaces.length && surfaces[i] !== s; i++) if (surfaces[i].refracting && inView(surfaces[i].el)) rank++;
   var can = refractSupported && !state.reducedT && !!PROFILES[s.profile] && rank < state.maxRefract && s.w > 0 && s.h > 0 && inView(s.el);
-  if (can === s.refracting && (!can || s.key)) { if (can) buildFilter(s); return; }
+  if (can === s.refracting && (!can || s.key)) { if (can) buildFilter(s); else fallbackVeil(s); return; }
   if (can) { buildFilter(s); s.el.style.backdropFilter = 'url(#' + s.id + ')'; }
-  else { s.el.style.backdropFilter = ''; }
+  else { s.el.style.backdropFilter = ''; fallbackVeil(s); }
   s.refracting = can;
   s.el.classList.toggle('liqe--refract', can);
 }

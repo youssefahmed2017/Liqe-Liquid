@@ -367,6 +367,18 @@ function makeGroupMaps(cw, ch, blobs, k, kind, k0, edge) {
   return { disp: dispURL, mask: maskURL, rim: rimURL, light: (edge || kind === 3) ? lightURL(ctx, w, h, LT) : null, max: max };
 }
 
+// Safari and Firefox can't refract, so they get blur and a veil. In light appearance the veil is the measured
+// flat response of light glass: regular 102 + 0.525 in (LIGHT_FLAT, as c 215 at a .475), clear from nativeVeil.
+// Dark keeps the CSS default veil. Also tells Guard what the glass shows.
+function fallbackVeil(s) {
+  var n = (PROFILES[s.profile] || {}).native;
+  var v = state.light && (n === 1 || n === 2) ? (n === 2 ? nativeVeil(2) : { c: 215, a: 0.475 }) : null;
+  s.flat = v ? function (x) { return x * (1 - v.a) + v.c / 255 * v.a; } : null;
+  if (v) {
+    s.el.style.setProperty('--liqe-veil', v.a.toFixed(3));
+    s.el.style.setProperty('--liqe-veil-c', v.c + ',' + v.c + ',' + v.c);
+  } else { s.el.style.removeProperty('--liqe-veil'); s.el.style.removeProperty('--liqe-veil-c'); }
+}
 function buildFilter(s) {
   var p = params(s), w = Math.max(1, Math.round(s.w)), h = Math.max(1, Math.round(s.h)), r = Math.round(radiusPx(s));
   // keep the centre optically flat: the rim never covers more than 60% of the half-height
@@ -487,4 +499,4 @@ function buildFilter(s) {
   if (s.pose) pose(s, s.pose.lam, s.pose.a, s.pose.closing);
 }
 
-export { buildFilter, edgeOptics, nativeAdapt, nativeVeil, thickDispMap };
+export { buildFilter, edgeOptics, fallbackVeil, nativeAdapt, nativeVeil, thickDispMap };
