@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation · Liqe-Liquid</title>
+  <meta name="description" content="How to install and use Liqe-Liquid: materials, Guard, light and dark, controls, motion, API reference, accessibility, browser support and notes.">
+  <style>
+    :root {
+      --bg: #f6f6f8; --panel: #fff; --ink: #14151c; --muted: #555a6b; --line: #dcdde4; --accent: #2f5bea; --code: #eef0f5; --note: #fff7e0; --note-line: #e8c96a;
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #101117; --panel: #181a22; --ink: #eceef5; --muted: #a2a7b8; --line: #2b2e3a; --accent: #8fa8ff; --code: #1e212b; --note: #2a2414; --note-line: #6b5a23; color-scheme: dark; } }
+    :root[data-theme="dark"] { --bg: #101117; --panel: #181a22; --ink: #eceef5; --muted: #a2a7b8; --line: #2b2e3a; --accent: #8fa8ff; --code: #1e212b; --note: #2a2414; --note-line: #6b5a23; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); }
+    a { color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    header.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    header.top .in { max-width: 82rem; margin: 0 auto; padding: .6rem 1.25rem; display: flex; gap: 1.25rem; align-items: center; }
+    .brand { font-weight: 800; letter-spacing: -.02em; text-decoration: none; color: var(--ink); font-size: 1.15rem; }
+    header nav { display: flex; gap: 1rem; font-size: .93rem; }
+    header nav a { color: var(--muted); text-decoration: none; }
+    header nav a:hover, header nav a[aria-current] { color: var(--ink); }
+    .theme { margin-left: auto; font: inherit; font-size: .9rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: .3rem .8rem; cursor: pointer; }
+
+    .layout { max-width: 82rem; margin: 0 auto; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; padding: 0 1.25rem; }
+    aside { position: sticky; top: 3.4rem; align-self: start; max-height: calc(100vh - 3.4rem); overflow-y: auto; padding: 1.5rem 0 2rem; font-size: .9rem; }
+    aside p { margin: 1rem 0 .3rem; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    aside a { display: block; padding: .18rem .6rem; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; }
+    aside a:hover { color: var(--ink); }
+    aside a.on { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+    main { padding: 1.5rem 0 4rem; min-width: 0; }
+    section { padding-top: 1.5rem; scroll-margin-top: 3.4rem; }
+    section + section { border-top: 1px solid var(--line); margin-top: 2rem; }
+    h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -.03em; margin: .5rem 0 .6rem; }
+    h2 { font-size: 1.65rem; letter-spacing: -.02em; margin: 0 0 .6rem; }
+    h3 { font-size: 1.15rem; margin: 1.8rem 0 .4rem; scroll-margin-top: 3.4rem; }
+    .lead { font-size: 1.15rem; color: var(--muted); }
+    p, li, dd { max-width: 48rem; }
+    code { font: .88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: .1em .35em; border-radius: .3em; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem 1.1rem; overflow-x: auto; line-height: 1.5; max-width: 52rem; }
+    pre code { background: none; padding: 0; }
+    table { border-collapse: collapse; width: 100%; max-width: 52rem; font-size: .92rem; margin: .5rem 0 1rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    figure { margin: 1.25rem 0; max-width: 52rem; }
+    figure img { display: block; width: 100%; height: auto; border-radius: .9rem; border: 1px solid var(--line); }
+    figcaption { font-size: .85rem; color: var(--muted); margin-top: .45rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 52rem; }
+    .pair figure { margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; max-width: 52rem; margin: 1rem 0; }
+    .grid figure { margin: 0; }
+    .grid figcaption code { font-weight: 600; }
+    .note { background: var(--note); border: 1px solid var(--note-line); border-radius: .75rem; padding: .75rem 1rem; max-width: 52rem; margin: 1rem 0; }
+    .note p { margin: .2rem 0; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .9rem; max-width: 52rem; margin: 1rem 0; }
+    .cards div { background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; padding: .9rem 1rem; }
+    .cards b { display: block; margin-bottom: .2rem; }
+    .cards span { color: var(--muted); font-size: .92rem; }
+    dl { max-width: 52rem; }
+    dt { font-weight: 650; margin-top: 1rem; }
+    dd { margin: .2rem 0 0; color: var(--muted); }
+    footer { border-top: 1px solid var(--line); padding: 1.5rem 1.25rem; color: var(--muted); font-size: .88rem; text-align: center; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 0; }
+      aside { position: static; max-height: none; padding: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .1rem .3rem; border-bottom: 1px solid var(--line); }
+      aside p { display: none; }
+      aside a { border: 0; padding: .15rem .4rem; }
+      header nav { display: none; }
+      .pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="index.html">Liqe-Liquid</a>
+  <nav aria-label="Site">
+    <a href="index.html">Home</a><a href="docs.html" aria-current="page">Docs</a><a href="lab.html">Lab</a>
+    <a href="https://www.npmjs.com/package/@liqeliquid/liqe-liquid">npm</a><a href="https://github.com/youssefahmed2017/Liqe-Liquid">GitHub</a>
+  </nav>
+  <button class="theme" id="theme" type="button">Theme: dark</button>
+</div></header>
+
+<div class="layout">
+<aside aria-label="Documentation sections">
+  <p>Start</p>
+  <a href="#intro">Introduction</a><a href="#install">Installation</a><a href="#quick">Quick start</a><a href="#concepts">Core concepts</a>
+  <p>Features</p>
+  <a href="#materials">Materials</a><a href="#guard">Guard and ink</a><a href="#labels">Label levels</a><a href="#theme-sec">Light and dark</a>
+  <a href="#controls">Controls</a><a href="#motion">Motion</a><a href="#fusion">Liquid morphing</a>
+  <p>Reference</p>
+  <a href="#attributes">Attributes</a><a href="#css">CSS properties</a><a href="#api">JavaScript API</a>
+  <p>Notes</p>
+  <a href="#a11y">Accessibility</a><a href="#browsers">Browsers</a><a href="#performance">Performance</a><a href="#notes">Notes and limits</a>
+  <a href="#troubleshooting">Troubleshooting</a><a href="#measured">How it's measured</a><a href="#license">License</a>
+</aside>
+
+<main>
+<section id="intro">
+  <h1>Liqe-Liquid documentation</h1>
+  <p class="lead">Liqe-Liquid is an open-source liquid glass material and control set for the web. It bends light at the edges of your UI, keeps the text on it readable by itself, and moves like system glass. Its look and motion are measured from macOS 27, frame by frame.</p>
+  <figure>
+    <img src="docs/images/hero.jpg" width="1800" height="840" alt="A glass toolbar and a glass button over colour blocks and big type. The type bends at the glass edges.">
+    <figcaption>A <code>native</code> toolbar and button over a busy backdrop. The edges bend the type behind them; Guard picked the ink.</figcaption>
+  </figure>
+  <div class="cards">
+    <div><b>Edge refraction</b><span>Light bends in a band at the edge. The centre, where text sits, stays flat.</span></div>
+    <div><b>Measured from macOS</b><span>Warp, tone, rim, blur and motion come from recordings of real system glass.</span></div>
+    <div><b>Guard</b><span>Text on glass passes 4.5:1 against the worst patch behind it, automatically.</span></div>
+    <div><b>Light and dark</b><span>Native glass turns milky in light and smoky in dark, following the page.</span></div>
+    <div><b>Controls</b><span>Switches, sliders, checkboxes, radios and buttons built on plain HTML inputs.</span></div>
+    <div><b>Small and dependency-free</b><span>One script and one stylesheet. No framework, no build step needed.</span></div>
+  </div>
+  <p>Version 0.7 is a preview: the API can still change between minor versions. It's MIT licensed and not affiliated with Apple.</p>
+</section>
+
+<section id="install">
+  <h2>Installation</h2>
+  <h3>npm</h3>
+  <pre><code>npm i @liqeliquid/liqe-liquid</code></pre>
+  <pre><code>import Liqe from '@liqeliquid/liqe-liquid';   // ES module; also sets window.Liqe
+import '@liqeliquid/liqe-liquid/liqe.css';   // with a bundler that handles CSS (Vite, webpack, Next.js...)
+
+Liqe.autoMount();   // every .liqe element on the page
+Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</code></pre>
+  <p>The package ships <code>dist/liqe.mjs</code> (ES module, picked by <code>import</code>), <code>dist/liqe.js</code> (a plain script that sets <code>window.Liqe</code>) and <code>source/liqe.css</code>.</p>
+
+  <h3>CDN (jsDelivr), no build step</h3>
+  <pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"&gt;&lt;/script&gt;</code></pre>
+  <p><code>@0.7</code> follows the newest 0.7.x release. Pin an exact version (<code>@0.7.1</code>) for production.</p>
+
+  <h3>Frameworks and server rendering</h3>
+  <p>Liqe reads <code>window</code> and <code>document</code> as soon as it loads, so import it in the browser only. In React, mount from an effect:</p>
+  <pre><code>import { useEffect, useRef } from 'react';
+import '@liqeliquid/liqe-liquid/liqe.css';
+
+export function Toolbar() {
+  const ref = useRef(null);
+  useEffect(() =&gt; {
+    let el = ref.current, Liqe;
+    import('@liqeliquid/liqe-liquid').then(m =&gt; { Liqe = m.default; Liqe.mount(el, { sample: 'dom' }); });
+    return () =&gt; Liqe &amp;&amp; Liqe.unmount(el);
+  }, []);
+  return &lt;nav ref={ref} className="liqe" data-meniscus="native" data-ink="auto"&gt;…&lt;/nav&gt;;
+}</code></pre>
+  <p>In Next.js put this in a <code>'use client'</code> component. Vue and Svelte work the same way: mount in <code>onMounted</code> / <code>onMount</code>, unmount on destroy.</p>
+  <div class="note"><p>Liqe is a browser library, not a command-line tool. Install it into a project with <code>npm i</code>, not globally with <code>-g</code>, and use it in a web page. Running it with Node does nothing.</p></div>
+</section>
+
+<section id="quick">
+  <h2>Quick start</h2>
+  <p>Save this as an <code>.html</code> file and open it in Chrome. Glass needs something behind it to bend, so the page gets a colourful background.</p>
+  <pre><code>&lt;!doctype html&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"&gt;&lt;/script&gt;
+&lt;style&gt;nav a { color: inherit; text-decoration: none; font: 600 15px system-ui, sans-serif; }&lt;/style&gt;
+&lt;!-- data-liqe-lum: the page's average brightness (0 to 1), so Guard can pick the ink; it can't read a gradient --&gt;
+&lt;body data-liqe-lum="0.25" style="margin:0;min-height:100vh;background:linear-gradient(120deg,#ff8a3d,#2447bd)"&gt;
+  &lt;nav class="liqe" data-meniscus="native" data-ink="auto" style="margin:40px;padding:12px 24px;border-radius:99px;display:inline-flex;gap:20px"&gt;
+    &lt;a href="#"&gt;Home&lt;/a&gt; &lt;a href="#"&gt;Docs&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;script&gt;Liqe.mount(document.querySelector('nav'), { sample: 'dom' });&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+  <figure>
+    <img src="docs/images/quick.jpg" width="1280" height="400" alt="A glass capsule with Home and Docs links over an orange to blue gradient.">
+    <figcaption>The result. Guard chose white ink at 4.8:1.</figcaption>
+  </figure>
+  <p>What each piece does:</p>
+  <ul>
+    <li><code>class="liqe"</code> makes the element a glass surface.</li>
+    <li><code>data-meniscus="native"</code> picks the material, here the measured regular system glass.</li>
+    <li><code>data-ink="auto"</code> lets Guard switch the text between white and near-black.</li>
+    <li><code>Liqe.mount(el, { sample: 'dom' })</code> starts the surface and lets Guard read the colours behind it.</li>
+  </ul>
+</section>
+
+<section id="concepts">
+  <h2>Core concepts</h2>
+  <h3>Glass is for the chrome layer</h3>
+  <p>Use glass for things that float over content: toolbars, tab bars, floating buttons, sheets, popovers, sidebars. Don't use it for the content itself (articles, lists, cards). Glass over glass is not allowed: keep one layer.</p>
+  <h3>The five parts</h3>
+  <dl>
+    <dt>Meniscus</dt><dd>An edge band where the backdrop is pulled inward along the surface normal, like light through a curved rim. The band is capped at 60% of the half-height, so the centre stays optically flat.</dd>
+    <dt>Rim light</dt><dd>A thin edge highlight from a fixed key light. It never follows the pointer, because real glass doesn't.</dd>
+    <dt>Guard</dt><dd>Samples what's behind the surface and chooses the ink and the tint so the text meets its contrast target over the worst patch.</dd>
+    <dt>Viscosity</dt><dd>Press and drag deform the surface, then a spring settles it.</dd>
+    <dt>Droplet</dt><dd>Surfaces can appear, dismiss, merge and split like liquid (see <a href="#motion">Motion</a> and <a href="#fusion">Liquid morphing</a>).</dd>
+  </dl>
+  <h3>Mounting</h3>
+  <p>CSS alone gives a blurred, tinted surface. JavaScript adds refraction, Guard and motion. Mount each surface once with <code>Liqe.mount(el, options)</code>, or all of them with <code>Liqe.autoMount(options)</code>. Liqe watches each surface's size, so layout changes need nothing extra. Call <code>Liqe.refresh(el)</code> after you change its attributes.</p>
+</section>
+
+<section id="materials">
+  <h2>Materials</h2>
+  <p>Pick a material with <code>data-meniscus</code>. The <code>native</code> materials are measured from Apple's glass; the others are Liqe's own looks. Each image below is the same surface over the same backdrop.</p>
+  <div class="grid">
+    <figure><img src="docs/images/mat-native.jpg" width="960" height="520" alt="native material over colour blocks" loading="lazy"><figcaption><code>native</code>: regular system glass</figcaption></figure>
+    <figure><img src="docs/images/mat-native-clear.jpg" width="960" height="520" alt="native-clear material" loading="lazy"><figcaption><code>native-clear</code>: clear system glass</figcaption></figure>
+    <figure><img src="docs/images/mat-thick.jpg" width="960" height="520" alt="thick material" loading="lazy"><figcaption><code>thick</code>: Control Center tiles</figcaption></figure>
+    <figure><img src="docs/images/mat-liquid.jpg" width="960" height="520" alt="liquid material" loading="lazy"><figcaption><code>liquid</code>: a full-height lens</figcaption></figure>
+    <figure><img src="docs/images/mat-soft.jpg" width="960" height="520" alt="soft material" loading="lazy"><figcaption><code>soft</code>: the default rim lens</figcaption></figure>
+    <figure><img src="docs/images/mat-deep.jpg" width="960" height="520" alt="deep material" loading="lazy"><figcaption><code>deep</code>: a stronger rim lens</figcaption></figure>
+    <figure><img src="docs/images/mat-panel.jpg" width="960" height="520" alt="panel material" loading="lazy"><figcaption><code>panel</code>: heavy frost for sheets</figcaption></figure>
+    <figure><img src="docs/images/mat-off.jpg" width="960" height="520" alt="off: blur and tint only" loading="lazy"><figcaption><code>off</code>: blur and tint only</figcaption></figure>
+  </div>
+  <table>
+    <tr><th>Value</th><th>Use it for</th><th>Details</th></tr>
+    <tr><td><code>native</code></td><td>Toolbars, buttons, tab bars</td><td>Measured warp, adaptive tone, colour and rim. Follows light and dark.</td></tr>
+    <tr><td><code>native-clear</code></td><td>Controls over photos and video</td><td>Lighter veil, stronger blur, more colour. Follows light and dark.</td></tr>
+    <tr><td><code>thick</code></td><td>Control-panel tiles</td><td>A hard 14 px bezel, bright top and bottom rim, dark side hairline. The same in both themes, as on macOS. Has measured appear and dismiss.</td></tr>
+    <tr><td><code>liquid</code></td><td>Floating controls</td><td>A lens across the whole height that turns straight lines into S-curves.</td></tr>
+    <tr><td><code>soft</code> (default), <code>deep</code></td><td>General surfaces</td><td>Liqe's rim lenses, subtle and strong.</td></tr>
+    <tr><td><code>panel</code></td><td>Sheets, menus, sidebars</td><td>Heavy frost with a rim lens.</td></tr>
+    <tr><td><code>off</code></td><td>Anything that shouldn't bend</td><td>Blur and tint only.</td></tr>
+  </table>
+  <p>Add <code>data-edge="lip"</code> on a native surface (or any ancestor) for a bright edge lip, or <code>data-edge="none"</code> to turn the edge off.</p>
+</section>
+
+<section id="guard">
+  <h2>Guard and ink</h2>
+  <p>Glass is only useful if you can read what's on it. Guard samples what's behind each surface, judges contrast through what the glass actually shows, and checks your text against the <em>worst</em> patch, not the average. Then it picks the ink and adds just enough tint to reach the target: 4.5:1 by default.</p>
+  <figure>
+    <img src="docs/images/ink.jpg" width="1800" height="440" alt="The same glass capsule over a cream half and a near-black half. Dark text on the cream side, white text on the dark side.">
+    <figcaption><code>data-ink="auto"</code>: the same surface picks dark ink over a light page and white ink over a dark one, instead of fogging up.</figcaption>
+  </figure>
+  <h3>Telling Guard what's behind the glass</h3>
+  <p>A web page can't read the pixels behind an element, so Guard needs a sampler. Without one, <code>data-guard="auto"</code> uses a safe fixed tint.</p>
+  <table>
+    <tr><th>Option</th><th>When to use it</th></tr>
+    <tr><td><code>{ sample: 'dom' }</code></td><td>The backdrop is HTML. Guard probes a 6 × 3 grid under the surface and reads solid background colours, skipping other glass.</td></tr>
+    <tr><td><code>data-liqe-lum="0.3"</code></td><td>Put this on an image, video, canvas or gradient that Guard can't read: its average relative luminance, 0 (black) to 1 (white).</td></tr>
+    <tr><td><code>data-liqe-lum-grid="…"</code></td><td>With <code>data-liqe-lum</code>: an N × N comma-separated luminance map (row by row), so Guard sees the patch under each probe.</td></tr>
+    <tr><td><code>{ sample: rect =&gt; [...] }</code></td><td>Your own sampler for a canvas or video you draw: return an array of relative luminances (0 to 1) for the area <code>rect</code>.</td></tr>
+  </table>
+  <pre><code>// a canvas you control: sample it under the glass
+Liqe.mount(bar, { sample: rect =&gt; myCanvasLuminances(rect), target: 4.5 });
+
+// what Guard decided
+Liqe.get(bar);   // { ink: 'light', ratio: 4.8, target: 4.5, alpha: 0.16, level: 'auto', refracting: true }</code></pre>
+  <h3>Tint levels</h3>
+  <p><code>data-guard="auto"</code> (default) solves for the target. <code>clear</code>, <code>tint</code>, <code>frost</code> and <code>solid</code> fix the amount. Native materials never wash over more than 20% in <code>auto</code>: like Apple's glass they lean on the ink colour and a soft halo instead.</p>
+</section>
+
+<section id="labels">
+  <h2>Label levels</h2>
+  <p>Secondary text on glass takes the system's vibrancy: the glass shifted toward the ink, measured from macOS. Guard then keeps it legible.</p>
+  <pre><code>&lt;div class="liqe" data-meniscus="native" data-ink="auto"&gt;
+  &lt;b&gt;Now playing&lt;/b&gt;
+  &lt;span class="liqe-secondary"&gt;Night Bus 41&lt;/span&gt;      &lt;!-- at least 4.5:1 --&gt;
+  &lt;span class="liqe-tertiary"&gt;Tertiary label&lt;/span&gt;    &lt;!-- at least 3:1, for icons and large text --&gt;
+  &lt;span class="liqe-quaternary"&gt;Placeholder&lt;/span&gt;     &lt;!-- at least 3:1 --&gt;
+&lt;/div&gt;</code></pre>
+  <figure>
+    <img src="docs/images/labels.jpg" width="1440" height="600" alt="A glass card with a bold title and three label levels in decreasing strength." loading="lazy">
+    <figcaption>Primary, secondary, tertiary and quaternary labels on <code>native</code> glass (dark).</figcaption>
+  </figure>
+  <p>Fixed colours you set yourself are drawn unchanged, as on macOS.</p>
+</section>
+
+<section id="theme-sec">
+  <h2>Light and dark</h2>
+  <p>Liqe follows the page: the system setting, or <code>&lt;html data-theme="light"&gt;</code> / <code>"dark"</code>. Changing either updates every surface at once. Native glass turns milky white in light and smoky in dark, measured from macOS. Controls switch too.</p>
+  <div class="pair">
+    <figure><img src="docs/images/labels-light.jpg" width="1440" height="600" alt="The glass card in light appearance: a milky veil." loading="lazy"><figcaption>Light</figcaption></figure>
+    <figure><img src="docs/images/labels.jpg" width="1440" height="600" alt="The glass card in dark appearance: a smoky veil." loading="lazy"><figcaption>Dark</figcaption></figure>
+  </div>
+  <pre><code>&lt;html data-theme="dark"&gt;   &lt;!-- or leave it out to follow the system --&gt;</code></pre>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <p>The controls are plain HTML inputs with a class, so keyboards, forms and screen readers work as usual. Call <code>Liqe.controls()</code> once (or <code>Liqe.controls(root)</code> for new content). Their size, colour and timing are measured from macOS 27 controls.</p>
+  <div class="pair">
+    <figure><img src="docs/images/controls.jpg" width="1640" height="800" alt="Switches, sliders, tick slider, vertical slider, checkbox, radios, glass buttons, push buttons and a progress bar, dark." loading="lazy"><figcaption>Dark</figcaption></figure>
+    <figure><img src="docs/images/controls-light.jpg" width="1640" height="800" alt="The same controls in light appearance." loading="lazy"><figcaption>Light</figcaption></figure>
+  </div>
+  <pre><code>&lt;input type="checkbox" class="liqe-switch"&gt;                 &lt;!-- add liqe-switch--small --&gt;
+&lt;input type="range" class="liqe-slider" min="0" max="100" value="40"&gt;
+&lt;input type="range" class="liqe-slider" orient="vertical" min="0" max="100" value="50"&gt;
+&lt;input type="range" class="liqe-slider" list="ticks" min="0" max="100" value="60"&gt;
+&lt;datalist id="ticks"&gt;&lt;option value="0"&gt;&lt;option value="50"&gt;&lt;option value="100"&gt;&lt;/datalist&gt;
+&lt;label&gt;&lt;input type="checkbox" class="liqe-check"&gt; Snap to grid&lt;/label&gt;
+&lt;label&gt;&lt;input type="radio" name="fit" class="liqe-radio"&gt; Fit&lt;/label&gt;
+&lt;button class="liqe-glass-btn"&gt;Glass&lt;/button&gt;
+&lt;button class="liqe-glass-btn liqe-glass-btn--capsule"&gt;Capsule&lt;/button&gt;
+&lt;button class="liqe-glass-btn liqe-glass-btn--prominent"&gt;Prominent&lt;/button&gt;
+&lt;button class="liqe-push"&gt;Cancel&lt;/button&gt; &lt;button class="liqe-push liqe-push--default"&gt;Save&lt;/button&gt;
+&lt;progress class="liqe-progress" max="100" value="45"&gt;&lt;/progress&gt;</code></pre>
+  <h3>The glass knob</h3>
+  <p>While you hold a switch or slider, its white knob fades and grows into a clear glass lens that shrinks what's under it, as on macOS.</p>
+  <figure>
+    <img src="docs/images/lens.jpg" width="1400" height="520" alt="A pressed switch and slider over yellow and blue stripes. Their knobs are clear lenses that shrink the stripes." loading="lazy">
+    <figcaption>Pressed switch and slider over stripes (zoomed 2.4×).</figcaption>
+  </figure>
+  <table>
+    <tr><th>Control</th><th>Class</th><th>Notes</th></tr>
+    <tr><td>Switch</td><td><code>liqe-switch</code>, <code>liqe-switch--small</code></td><td>Click, drag or Space. Knob lens while pressed.</td></tr>
+    <tr><td>Slider</td><td><code>liqe-slider</code></td><td>Horizontal, <code>orient="vertical"</code>, tick dots from a <code>&lt;datalist&gt;</code>. Knob lens while pressed.</td></tr>
+    <tr><td>Checkbox, radio</td><td><code>liqe-check</code>, <code>liqe-radio</code></td><td>Flat, as on the Mac. Tints only while pressed.</td></tr>
+    <tr><td>Glass button</td><td><code>liqe-glass-btn</code> (+ <code>--capsule</code>, <code>--prominent</code>)</td><td>Measured hover, press light that follows the pointer while held. No refraction or Guard: use it over flat colours.</td></tr>
+    <tr><td>Push button</td><td><code>liqe-push</code> (+ <code>--default</code>)</td><td>Flat macOS push button.</td></tr>
+    <tr><td>Progress</td><td><code>liqe-progress</code></td><td>Plain <code>&lt;progress&gt;</code>.</td></tr>
+  </table>
+  <p>Single controls can be upgraded directly: <code>Liqe.switch(input)</code>, <code>Liqe.slider(input)</code>, <code>Liqe.checkbox(input)</code>, <code>Liqe.radio(input)</code>, <code>Liqe.glassButton(button)</code>.</p>
+</section>
+
+<section id="motion">
+  <h2>Motion</h2>
+  <p>All motion respects calm mode (<code>Liqe.setCalm(true)</code>): springs jump to their end and transitions become short fades.</p>
+  <h3>Press and drag</h3>
+  <table>
+    <tr><th>Attribute</th><th>Effect</th></tr>
+    <tr><td><code>data-viscous</code></td><td>Press dip and spring release, and the surface brightens while pressed.</td></tr>
+    <tr><td><code>data-press="squish"</code></td><td>On touch and pen, flattens 6% and widens 3%, then swells slightly on release.</td></tr>
+    <tr><td><code>data-ripple</code></td><td>A ring of light from the touch point (touch and pen).</td></tr>
+    <tr><td><code>data-magnetic</code></td><td>Leans up to 4 px toward the mouse.</td></tr>
+    <tr><td><code>data-drag="free"</code> / <code>"snap-y"</code></td><td>Draggable with stretch and wobble. <code>snap-y</code> docks to the top or bottom; <code>data-dock-gap</code> sets the bottom gap in px.</td></tr>
+  </table>
+  <pre><code>&lt;button class="liqe liqe-button" data-meniscus="native" data-ink="auto" data-press="squish" data-ripple data-magnetic&gt;Get started&lt;/button&gt;</code></pre>
+  <h3>Appear and dismiss</h3>
+  <pre><code>await Liqe.show(panel);   // unhides; on thick glass the lens grows in, as measured from Control Center
+await Liqe.hide(panel);   // plays the dismiss, then sets hidden
+await Liqe.slideIn(sheet, 'right');    // 'left' | 'right' | 'top', measured from Notification Center
+await Liqe.slideOut(sheet, 'right');
+await Liqe.genie(win, dockIcon);       // minimize into an element; { reverse: true } to restore</code></pre>
+  <h3>Dock</h3>
+  <pre><code>// items grow toward the pointer and a glass label shows the item's data-label or aria-label
+Liqe.dock(bar, { item: '.liqe-dock-item', size: 48, max: 1.5, reach: 2.5 });</code></pre>
+  <h3>Springs</h3>
+  <pre><code>Liqe.spring({ from: 0, to: 1, k: 300, c: 26, onUpdate: (x, v) =&gt; el.style.opacity = x, onDone: () =&gt; {} });</code></pre>
+</section>
+
+<section id="fusion">
+  <h2>Liquid morphing</h2>
+  <p><code>Liqe.group</code> renders several shapes as one liquid surface. Shapes bulge toward each other before they touch, a neck forms as they settle, and on separating the neck stretches and snaps, as measured from native glass.</p>
+  <figure>
+    <img src="docs/images/fusion.jpg" width="1200" height="440" alt="A glass capsule and a glass circle joined by a liquid neck." loading="lazy">
+    <figcaption>A capsule and a circle in one group, close enough to join.</figcaption>
+  </figure>
+  <pre><code>const g = Liqe.group(el, { spacing: 16, blobs: [{ x: 0, y: 0, w: 196, h: 60 }, { x: 138, y: 0, w: 60, h: 60 }] });
+g.animateTo([{ x: 0, y: 0, w: 122, h: 60 }, { x: 138, y: 0, w: 60, h: 60 }]);   // splits into two</code></pre>
+  <p><code>blobs</code> are rectangles in the element's own coordinates (<code>r</code> sets a corner radius; default is fully round). <code>g.set(blobs)</code> jumps; <code>g.animateTo(blobs)</code> springs there.</p>
+</section>
+
+<section id="attributes">
+  <h2>Attributes</h2>
+  <table>
+    <tr><th>Attribute</th><th>Values</th><th>Effect</th></tr>
+    <tr><td><code>class="liqe"</code></td><td></td><td>Makes the element a glass surface.</td></tr>
+    <tr><td><code>data-meniscus</code></td><td><code>soft</code> (default), <code>native</code>, <code>native-clear</code>, <code>thick</code>, <code>liquid</code>, <code>deep</code>, <code>panel</code>, <code>off</code></td><td>Material. See <a href="#materials">Materials</a>.</td></tr>
+    <tr><td><code>data-ink</code></td><td><code>auto</code></td><td>Guard picks light or dark text.</td></tr>
+    <tr><td><code>data-guard</code></td><td><code>auto</code> (default), <code>clear</code>, <code>tint</code>, <code>frost</code>, <code>solid</code></td><td>Tint level.</td></tr>
+    <tr><td><code>data-edge</code></td><td><code>lip</code>, <code>none</code></td><td>Edge lip on native glass, on the surface or an ancestor.</td></tr>
+    <tr><td><code>data-viscous</code>, <code>data-press</code>, <code>data-ripple</code>, <code>data-magnetic</code></td><td></td><td>Press behaviour. See <a href="#motion">Motion</a>.</td></tr>
+    <tr><td><code>data-drag</code>, <code>data-dock-gap</code></td><td><code>free</code>, <code>snap-y</code>; px</td><td>Dragging and docking.</td></tr>
+    <tr><td><code>data-liqe-lum</code>, <code>data-liqe-lum-grid</code></td><td>0 to 1; N × N list</td><td>On backdrop elements: brightness for Guard's DOM sampler.</td></tr>
+    <tr><td><code>data-theme</code> on <code>&lt;html&gt;</code></td><td><code>light</code>, <code>dark</code></td><td>Forces the appearance.</td></tr>
+  </table>
+</section>
+
+<section id="css">
+  <h2>CSS properties</h2>
+  <p>The base <code>.liqe</code> rule uses <code>:where()</code>, so your own classes always win for layout (padding, radius, size). These custom properties tune the look; set them on the surface or any ancestor.</p>
+  <table>
+    <tr><th>Property</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code>--liqe-radius</code></td><td>22px</td><td>Corner radius (or just set <code>border-radius</code>).</td></tr>
+    <tr><td><code>--liqe-blur</code></td><td>20px</td><td>Blur where refraction isn't available.</td></tr>
+    <tr><td><code>--liqe-fallback-sat</code></td><td>1.7</td><td>Saturation of that fallback blur.</td></tr>
+    <tr><td><code>--liqe-rim</code></td><td>0.85</td><td>Rim highlight strength.</td></tr>
+    <tr><td><code>--liqe-shadow</code></td><td>rgba(8,10,30,.28)</td><td>Drop shadow colour (non-native materials).</td></tr>
+    <tr><td><code>--liqe-thickness</code>, <code>--liqe-ior</code>, <code>--liqe-bezel</code></td><td>per material</td><td>Lens height, refractive index and rim width (Liqe's own materials).</td></tr>
+    <tr><td><code>--liqe-frost</code>, <code>--liqe-dispersion</code>, <code>--liqe-specular</code></td><td>per material</td><td>Blur before refraction, colour split (0 to 0.3), rim light (0 to 1).</td></tr>
+  </table>
+  <p>Guard writes <code>--liqe-ink</code>, <code>--liqe-tint</code> and <code>--liqe-tint-a</code>; don't set those yourself.</p>
+</section>
+
+<section id="api">
+  <h2>JavaScript API</h2>
+  <p>Everything is on the default export, also available as <code>window.Liqe</code>.</p>
+  <table>
+    <tr><th>Call</th><th>What it does</th></tr>
+    <tr><td><code>Liqe.mount(el, { sample?, target? })</code></td><td>Starts one surface. <code>sample</code>: <code>'dom'</code> or a function (see <a href="#guard">Guard</a>). <code>target</code>: contrast goal, default 4.5.</td></tr>
+    <tr><td><code>Liqe.autoMount(opts?)</code></td><td>Mounts every <code>.liqe</code> element with the same options.</td></tr>
+    <tr><td><code>Liqe.unmount(el)</code></td><td>Stops a surface and removes its filter.</td></tr>
+    <tr><td><code>Liqe.refresh(el?)</code></td><td>Recomputes one surface, or all, after you change attributes.</td></tr>
+    <tr><td><code>Liqe.get(el)</code></td><td><code>{ ink, ratio, target, alpha, level, refracting }</code>: a snapshot of what Guard decided. Call again for fresh values.</td></tr>
+    <tr><td><code>Liqe.config(el)</code></td><td>The resolved material parameters.</td></tr>
+    <tr><td><code>Liqe.controls(root?)</code></td><td>Upgrades the controls under <code>root</code> (default: the document).</td></tr>
+    <tr><td><code>Liqe.switch</code> · <code>slider</code> · <code>checkbox</code> · <code>radio</code> · <code>glassButton</code></td><td>Upgrade a single control.</td></tr>
+    <tr><td><code>Liqe.show(el)</code> · <code>Liqe.hide(el)</code></td><td>Appear and dismiss. Return promises.</td></tr>
+    <tr><td><code>Liqe.slideIn(el, from)</code> · <code>Liqe.slideOut(el, to)</code></td><td>Edge slide, <code>'left' | 'right' | 'top'</code>.</td></tr>
+    <tr><td><code>Liqe.genie(el, target, { reverse?, duration? })</code></td><td>Minimize into (or restore from) an element.</td></tr>
+    <tr><td><code>Liqe.dock(bar, { item?, size?, max?, reach? })</code></td><td>Dock magnification with a glass label.</td></tr>
+    <tr><td><code>Liqe.group(el, { spacing, blobs })</code></td><td>Liquid morphing; returns <code>{ set, animateTo }</code>.</td></tr>
+    <tr><td><code>Liqe.spring(opts)</code></td><td>A spring; returns <code>{ stop() }</code>.</td></tr>
+    <tr><td><code>Liqe.setCalm(bool)</code></td><td>Calm motion: no viscosity, wobble or refraction movement.</td></tr>
+    <tr><td><code>Liqe.setReducedTransparency(bool)</code></td><td>Solid surfaces. Starts from <code>prefers-reduced-transparency</code>.</td></tr>
+    <tr><td><code>Liqe.maxRefracting = n</code></td><td>How many on-screen surfaces may refract at once (default 6).</td></tr>
+    <tr><td><code>Liqe.supportsRefraction</code></td><td><code>true</code> in Chromium browsers.</td></tr>
+    <tr><td><code>Liqe.version</code></td><td>The library version.</td></tr>
+  </table>
+</section>
+
+<section id="a11y">
+  <h2>Accessibility</h2>
+  <ul>
+    <li>Text on glass passes 4.5:1, and 3:1 for large text and icons, against the worst backdrop patch, checked by Guard.</li>
+    <li><code>prefers-reduced-transparency</code> makes every surface solid.</li>
+    <li>Wire <code>prefers-reduced-motion</code> to calm mode:
+      <pre><code>const calm = matchMedia('(prefers-reduced-motion: reduce)');
+Liqe.setCalm(calm.matches);
+calm.addEventListener('change', e =&gt; Liqe.setCalm(e.matches));</code></pre></li>
+    <li>Controls are native inputs: labels, forms, keyboard and screen readers work. Focus rings show for the keyboard only, never on click.</li>
+    <li>Glass is decoration: give icon-only buttons an <code>aria-label</code> as usual.</li>
+  </ul>
+</section>
+
+<section id="browsers">
+  <h2>Browsers</h2>
+  <table>
+    <tr><th>Feature</th><th>Chrome, Edge, Arc, Opera</th><th>Safari</th><th>Firefox</th></tr>
+    <tr><td>Edge refraction</td><td>Yes</td><td>Blur fallback</td><td>Blur fallback</td></tr>
+    <tr><td>Blur, tint, Guard, light and dark, controls, motion</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+  </table>
+  <p>Refraction uses an SVG displacement map as a <code>backdrop-filter</code>, which only Chromium supports today. Other browsers get the same material without the bending: blur, the measured light or dark veil, tint and Guard.</p>
+  <figure>
+    <img src="docs/images/safari-fallback.jpg" width="1200" height="440" alt="Two glass capsules over a gradient in Safari's engine: frosted, no edge bending." loading="lazy">
+    <figcaption>The fallback in WebKit (Safari's engine), light appearance.</figcaption>
+  </figure>
+</section>
+
+<section id="performance">
+  <h2>Performance</h2>
+  <ul>
+    <li>At most 6 on-screen surfaces refract at once (<code>Liqe.maxRefracting</code>). The rest fall back to blur; slots free up as glass scrolls out of view.</li>
+    <li>Displacement maps are built once per size and cached. Resizing a surface rebuilds its map.</li>
+    <li>Guard samples every 50 ms, only for surfaces with a <code>sample</code> option.</li>
+    <li>Big refracting panels cost the most. Prefer refraction on small chrome (bars, buttons) and <code>panel</code> or <code>off</code> for large sheets.</li>
+  </ul>
+</section>
+
+<section id="notes">
+  <h2>Notes and limits</h2>
+  <ul>
+    <li><b>One glass layer.</b> Don't put glass on glass: it gets muddy, and the inner surface can't see the outer one's backdrop.</li>
+    <li><b>Backdrop root.</b> A <code>backdrop-filter</code> only sees content inside its nearest ancestor that has <code>filter</code>, <code>opacity</code> below 1, <code>mask</code>, <code>clip-path</code>, <code>mix-blend-mode</code> or another backdrop filter. Keep those off the glass's ancestors.</li>
+    <li><b>Refraction stays inside the box.</b> The edge can only bend content behind the element's own area.</li>
+    <li><b>Guard needs a sampler</b> to read images, video, canvases and gradients: add <code>data-liqe-lum</code> or your own <code>sample</code> function.</li>
+    <li><b>Glass buttons</b> (<code>liqe-glass-btn</code>) have no Guard, so labels only meet 4.5:1 over flat colours. The Prominent button keeps macOS's own blue (white label about 3.9:1).</li>
+    <li><b>Not modelled yet:</b> per-pixel vibrancy (Chrome can't blend children with a backdrop filter), vibrant system colours, the knob lens in light, and the press and hover of interactive native glass.</li>
+    <li><b>Lighting is fixed.</b> Nothing follows the pointer, except the glass button's measured press light.</li>
+    <li><b>Client only.</b> Import Liqe in the browser, not during server rendering.</li>
+  </ul>
+</section>
+
+<section id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <dl>
+    <dt>The glass doesn't bend anything.</dt>
+    <dd>Check <code>Liqe.get(el).refracting</code>. It's <code>false</code> outside Chromium, past the refraction budget, with reduced transparency on, or before the element has a size. Glass also needs detail behind it: over a flat colour there's nothing to bend.</dd>
+    <dt>Nothing happens at all.</dt>
+    <dd>Make sure the stylesheet loads, the element has <code>class="liqe"</code>, and you called <code>Liqe.mount</code> or <code>Liqe.autoMount</code> after the element exists.</dd>
+    <dt>Guard always picks the same ink or a heavy tint.</dt>
+    <dd>Without a sampler it can't see the backdrop. Use <code>{ sample: 'dom' }</code> and add <code>data-liqe-lum</code> on images, gradients and canvases.</dd>
+    <dt>Links on the glass are blue and serif.</dt>
+    <dd>Liqe doesn't restyle your content. Give links <code>color: inherit</code> so they take Guard's ink, and set a font.</dd>
+    <dt><code>npm run test.js</code> says "Missing script", or Node does nothing.</dt>
+    <dd>Liqe runs in a web page. Open an <code>.html</code> file in the browser, as in the <a href="#quick">Quick start</a>.</dd>
+    <dt>The CDN serves an old version.</dt>
+    <dd>jsDelivr caches version ranges like <code>@0.7</code> for a while after a release. Pin the exact version to get it at once.</dd>
+  </dl>
+</section>
+
+<section id="measured">
+  <h2>How it's measured</h2>
+  <p>Small macOS apps in <a href="https://github.com/youssefahmed2017/Liqe-Liquid/tree/main/measure"><code>measure/</code></a> render real system glass and controls over known backdrops: position-coded greys for the warp, flat greys for the tone, sine gratings for motion. They're captured at 2× and recorded at 60 fps, then every pixel is decoded and fitted. Liqe is then rendered in headless Chrome at the same size and compared pixel by pixel; regular glass is within about 3 grey levels of Apple's on a pattern it was never fitted to.</p>
+  <p>The full method, tables and accuracy are in the <a href="https://github.com/youssefahmed2017/Liqe-Liquid#readme">README</a>. Nothing uses Apple's code, assets, fonts or icons.</p>
+</section>
+
+<section id="license">
+  <h2>License</h2>
+  <p>MIT © 2026 youssefahmed2017. Liqe-Liquid is inspired by physical optics and modern translucent interfaces. It is not affiliated with, endorsed by, or sponsored by Apple Inc.</p>
+</section>
+</main>
+</div>
+
+<footer>Liqe-Liquid · MIT license · <a href="https://github.com/youssefahmed2017/Liqe-Liquid">GitHub</a> · <a href="https://www.npmjs.com/package/@liqeliquid/liqe-liquid">npm</a></footer>
+
+<script>
+  const root = document.documentElement, sysDark = matchMedia('(prefers-color-scheme: dark)'), btn = document.getElementById('theme');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+  const showTheme = () => { btn.textContent = isDark() ? 'Theme: dark' : 'Theme: light'; };
+  btn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; showTheme(); });
+  sysDark.addEventListener('change', showTheme); showTheme();
+
+  // highlight the section in view
+  const links = new Map([...document.querySelectorAll('aside a')].map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.classList.remove('on'));
+    const a = links.get(e.target.id); if (a) a.classList.add('on');
+  }), { rootMargin: '-15% 0px -75% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
