@@ -563,6 +563,20 @@
     var dispURL = c.toDataURL();
     return { disp: dispURL, mask: maskURL, rim: rimURL, light: edge || kind === 3 ? lightURL(ctx, w, h, LT) : null, max };
   }
+  function fallbackVeil(s) {
+    var n = (PROFILES[s.profile] || {}).native;
+    var v = state.light && (n === 1 || n === 2) ? n === 2 ? nativeVeil(2) : { c: 215, a: 0.475 } : null;
+    s.flat = v ? function(x) {
+      return x * (1 - v.a) + v.c / 255 * v.a;
+    } : null;
+    if (v) {
+      s.el.style.setProperty("--liqe-veil", v.a.toFixed(3));
+      s.el.style.setProperty("--liqe-veil-c", v.c + "," + v.c + "," + v.c);
+    } else {
+      s.el.style.removeProperty("--liqe-veil");
+      s.el.style.removeProperty("--liqe-veil-c");
+    }
+  }
   function buildFilter(s) {
     var p = params(s), w = Math.max(1, Math.round(s.w)), h = Math.max(1, Math.round(s.h)), r = Math.round(radiusPx(s));
     p.bezel = Math.max(4, Math.min(p.bezel, Math.min(w, h) / 2 * (p.reach || 0.6)));
@@ -1141,7 +1155,7 @@
       }
     }
     var raw = samples;
-    if (samples && s.flat && s.refracting) samples = samples.map(function(L) {
+    if (samples && s.flat) samples = samples.map(function(L) {
       return lin(255 * s.flat(enc(L)));
     });
     var target = s.opts.target || 4.5, glow = s.glows ? PRESS_GLOW : 0, a, textL, tintL;
@@ -1298,6 +1312,7 @@
     var can = refractSupported && !state.reducedT && !!PROFILES[s.profile] && rank < state.maxRefract && s.w > 0 && s.h > 0 && inView(s.el);
     if (can === s.refracting && (!can || s.key)) {
       if (can) buildFilter(s);
+      else fallbackVeil(s);
       return;
     }
     if (can) {
@@ -1305,6 +1320,7 @@
       s.el.style.backdropFilter = "url(#" + s.id + ")";
     } else {
       s.el.style.backdropFilter = "";
+      fallbackVeil(s);
     }
     s.refracting = can;
     s.el.classList.toggle("liqe--refract", can);
