@@ -67,6 +67,12 @@ class App: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSToolbarDele
   var items: [(String, NSView)] = []
   func numberOfRows(in t: NSTableView) -> Int { 4 }
   func tableView(_ t: NSTableView, objectValueFor c: NSTableColumn?, row: Int) -> Any? { "Row \(row + 1)" }
+  @objc func flipAppearance() {
+    let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+    let ap = NSAppearance(named: dark ? .aqua : .darkAqua)!; NSApp.appearance = ap
+    // the window colour is a layer colour, resolved once: resolve it again in the new appearance (skipped over a backdrop image)
+    if iv == nil { ap.performAsCurrentDrawingAppearance { self.win.contentView?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor } }
+  }
   func sym(_ n: String) -> NSImage { NSImage(systemSymbolName: n, accessibilityDescription: n)! }
   func btn(_ k: String, _ t: String, _ f: (NSButton) -> Void) { let b = NSButton(title: t, target: nil, action: nil); f(b); b.sizeToFit(); add(k, b) }
   func add(_ k: String, _ c: NSView, _ size: NSSize? = nil) { if let s = size { c.setFrameSize(s) } else if c.frame.size == .zero { (c as? NSControl)?.sizeToFit() }; items.append((k, c)) }
@@ -137,6 +143,8 @@ class App: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSToolbarDele
     let sb = NSButton(title: "", target: nil, action: nil); sb.bezelStyle = .glass; sb.borderShape = .circle; sb.tintProminence = .primary; sb.image = sym("arrow.up"); sb.imagePosition = .imageOnly; sb.frame = NSRect(x: 266, y: 4, width: 28, height: 28); sv.addSubview(sb)
     send.contentView = sv; add("sendbox", send, NSSize(width: 300, height: 36))
     // flow layout, top-down
+    // last, so the other controls keep their places: flips the whole app between light and dark for recording both
+    let ap = NSButton(title: "Light / Dark", target: self, action: #selector(flipAppearance)); ap.bezelStyle = .push; ap.sizeToFit(); add("appearance", ap)
     var x: CGFloat = 20, y: CGFloat = 16, rowH: CGFloat = 0; var top: [CGFloat] = []
     for (_, c) in items {
       if x + c.frame.width > W - 20 { x = 20; y += rowH + 14; rowH = 0 }

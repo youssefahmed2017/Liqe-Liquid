@@ -15,11 +15,13 @@ Small repo: search and read files directly. No code graph is kept for it.
 - Never read or edit `liqe-liquid/dist/liqe.js`. It is generated. Edit `source/js/`, then run:
   `npm --prefix liqe-liquid run build` and `npm --prefix liqe-liquid test`.
 - Text on glass must pass 4.5:1 (3:1 for large text and icons) against the worst backdrop patch (Guard).
+  Exception (user's call, 2026-12-05): the Prominent glass button keeps macOS's own blue, white label ~3.9:1.
 - One glass layer only: no glass on glass.
 - Motion and look are measured from real macOS 27 (60 fps recordings, frame by frame). Don't invent
   values: measure, and say in a comment what each number was measured from.
 - Measured tables and fit constants are calibration. Keep them and their source comments when simplifying.
-- Glass lighting stays static: no hover or pointer-following light.
+- Glass lighting is static unless measured: hover or pointer-following light only where real macOS 27 does it
+  and it was measured (glass push buttons do). Never invent it.
 - Clicking never shows a focus ring. Rings are for keyboard focus only.
 - Respect calm motion (`state.calm`) and reduced transparency.
 - Light and dark follow the page: system preference, or `<html data-theme="light|dark">`.

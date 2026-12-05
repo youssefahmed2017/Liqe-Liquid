@@ -2148,6 +2148,154 @@
     return box.__liqe;
   }
 
+  // source/js/control-button.js
+  var SIGMA = 30;
+  var GROW_W = 3;
+  var GROW_H = 1;
+  var STRETCH = 6;
+  var OUT_X = 7;
+  var OUT_Y = 12;
+  var HOLD = 40;
+  var TAU = 130;
+  var ATTACK = 33;
+  function num(cs, n, d) {
+    var v = parseFloat(cs.getPropertyValue(n));
+    return isNaN(v) ? d : v;
+  }
+  function makeGlassButton(btn) {
+    if (btn.__liqe) return btn.__liqe;
+    var dim = document.createElement("span"), glow = document.createElement("span");
+    dim.className = "liqe-glass-btn-dim";
+    glow.className = "liqe-glass-btn-glow";
+    dim.setAttribute("aria-hidden", "true");
+    glow.setAttribute("aria-hidden", "true");
+    btn.insertBefore(glow, btn.firstChild);
+    btn.insertBefore(dim, glow);
+    var hover = false, pressed = false, near = false, px = 0, stretch = 0, p = 0, p0 = 0, t0 = 0, raf = 0, pid = null, P;
+    function params2() {
+      var cs = getComputedStyle(btn);
+      P = {
+        face: cs.getPropertyValue("--liqe-gb-face").trim() || "rgb(62,62,62)",
+        H: num(cs, "--liqe-gb-hover", 1),
+        B: num(cs, "--liqe-gb-press-base", 1),
+        K: num(cs, "--liqe-gb-press-peak", 0)
+      };
+    }
+    function face(a) {
+      return "color-mix(in srgb, " + P.face + " " + (Math.max(0, Math.min(1, a)) * 100).toFixed(2) + "%, transparent)";
+    }
+    function paint() {
+      if (!P) params2();
+      var H = hover || pressed ? P.H : 1, u = H * (1 + p * (P.B - 1)), k = near ? H * p * P.K : 0;
+      dim.style.opacity = Math.max(0, 1 - u).toFixed(3);
+      var lift = Math.max(0, u - 1);
+      if (k < 2e-3) glow.style.background = lift > 2e-3 ? face(lift) : "none";
+      else glow.style.background = "linear-gradient(90deg," + [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2].map(function(s) {
+        return face(lift + k * Math.exp(-s * s)) + " " + (px + s * SIGMA).toFixed(1) + "px";
+      }).join(",") + ")";
+      if (state.calm) {
+        btn.style.transform = "";
+        return;
+      }
+      var w = btn.offsetWidth, h = btn.offsetHeight, g = pressed ? 1 : 0;
+      btn.style.transform = g || stretch ? "translateX(" + (stretch / 2).toFixed(2) + "px) scale(" + ((w + GROW_W * g + Math.abs(stretch)) / w).toFixed(4) + "," + ((h + GROW_H * g) / h).toFixed(4) + ")" : "";
+    }
+    function tick(now) {
+      raf = 0;
+      var dt = now - t0;
+      p = pressed ? Math.min(1, p0 + dt / ATTACK) : dt < HOLD ? p0 : p0 * Math.exp(-(dt - HOLD) / TAU);
+      if (!pressed && p < 4e-3) p = 0;
+      paint();
+      if (pressed ? p < 1 : p > 0) raf = requestAnimationFrame(tick);
+    }
+    function run() {
+      if (state.calm) {
+        p = pressed ? 1 : 0;
+        paint();
+        return;
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function track(e) {
+      var r = btn.getBoundingClientRect(), w = btn.offsetWidth, h = btn.offsetHeight;
+      var x = e.clientX - ((r.left + r.right) / 2 - stretch / 2 - w / 2), y = e.clientY - ((r.top + r.bottom) / 2 - h / 2);
+      var ox = x < 0 ? -x : x > w ? x - w : 0, oy = y < 0 ? -y : y > h ? y - h : 0;
+      near = ox <= OUT_X && oy <= OUT_Y;
+      stretch = near && ox > 0 ? (x < 0 ? -1 : 1) * Math.min(STRETCH, ox) : 0;
+      px = Math.max(0, Math.min(w, x));
+    }
+    btn.addEventListener("pointerenter", function(e) {
+      if (e.pointerType === "mouse" && !btn.disabled) {
+        params2();
+        hover = true;
+        paint();
+      }
+    });
+    btn.addEventListener("pointerleave", function(e) {
+      if (e.pointerType === "mouse") {
+        hover = false;
+        paint();
+      }
+    });
+    btn.addEventListener("pointerdown", function(e) {
+      if (btn.disabled || e.button !== 0) return;
+      params2();
+      pressed = true;
+      pid = e.pointerId;
+      stretch = 0;
+      track(e);
+      p0 = p;
+      t0 = performance.now();
+      btn.style.transition = "transform 33ms linear";
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+      run();
+    });
+    function move(e) {
+      if (e.pointerId !== pid) return;
+      track(e);
+      paint();
+    }
+    function up(e) {
+      if (e.pointerId !== pid) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      end();
+    }
+    function end() {
+      if (!pressed) return;
+      pressed = false;
+      pid = null;
+      stretch = 0;
+      p0 = p;
+      t0 = performance.now();
+      btn.style.transition = "transform 80ms cubic-bezier(.3, 0, .2, 1)";
+      run();
+    }
+    btn.addEventListener("keydown", function(e) {
+      if ((e.key === " " || e.key === "Enter") && !pressed && !e.repeat && !btn.disabled) {
+        params2();
+        pressed = true;
+        near = true;
+        stretch = 0;
+        px = btn.offsetWidth / 2;
+        p0 = p;
+        t0 = performance.now();
+        btn.style.transition = "transform 33ms linear";
+        run();
+      }
+    });
+    btn.addEventListener("keyup", function(e) {
+      if ((e.key === " " || e.key === "Enter") && pid == null) end();
+    });
+    btn.addEventListener("blur", function() {
+      if (pid == null) end();
+    });
+    return btn.__liqe = { el: btn };
+  }
+
   // source/js/main.js
   var mqT = window.matchMedia ? window.matchMedia("(prefers-reduced-transparency: reduce)") : null;
   if (mqT) {
@@ -2163,6 +2311,7 @@
     root.querySelectorAll("input.liqe-slider").forEach(makeSlider);
     root.querySelectorAll("input.liqe-check").forEach(makeCheck);
     root.querySelectorAll("input.liqe-radio").forEach(makeRadio);
+    root.querySelectorAll(".liqe-glass-btn").forEach(makeGlassButton);
   }
   window.Liqe = {
     version: "0.7.0-preview",
@@ -2174,6 +2323,7 @@
     checkbox: makeCheck,
     radio: makeRadio,
     segmented: makeSegmented,
+    glassButton: makeGlassButton,
     autoMount: function(opts) {
       document.querySelectorAll(".liqe").forEach(function(n) {
         mount(n, opts);
