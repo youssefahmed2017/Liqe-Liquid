@@ -2,7 +2,7 @@
 
 An open-source liquid glass material and control set for the web. It bends light at its edges, keeps text readable on its own, and moves like the real thing: every number is measured from macOS 27, frame by frame, then improved where the web can do better. Status: **v0.7 preview**.
 
-[Docs and live demos](https://youssefahmed2017.github.io/UMake-Design/) · [Lab](https://youssefahmed2017.github.io/UMake-Design/lab.html) · [npm](https://www.npmjs.com/package/@liqeliquid/liqe-liquid) · MIT
+[Docs and live demos](https://youssefahmed2017.github.io/Liqe-Liquid/) · [Lab](https://youssefahmed2017.github.io/Liqe-Liquid/lab.html) · [npm](https://www.npmjs.com/package/@liqeliquid/liqe-liquid) · MIT
 
 > Liqe-Liquid is inspired by physical optics and modern translucent interface design. It is not affiliated with, endorsed by, or sponsored by Apple Inc. All third-party trademarks belong to their respective owners.
 

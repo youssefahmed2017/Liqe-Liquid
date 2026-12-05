@@ -2380,7 +2380,7 @@ function controls(root) {
   root.querySelectorAll(".liqe-glass-btn").forEach(makeGlassButton);
 }
 window.Liqe = {
-  version: "0.7.0",
+  version: "0.7.1",
   supportsRefraction: refractSupported,
   mount,
   controls,
