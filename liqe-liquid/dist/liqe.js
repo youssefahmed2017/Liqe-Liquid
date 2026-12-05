@@ -2152,7 +2152,6 @@
   var SIGMA = 30;
   var GROW_W = 3;
   var GROW_H = 1;
-  var STRETCH = 6;
   var OUT_X = 7;
   var OUT_Y = 12;
   var HOLD = 40;
@@ -2171,7 +2170,7 @@
     glow.setAttribute("aria-hidden", "true");
     btn.insertBefore(glow, btn.firstChild);
     btn.insertBefore(dim, glow);
-    var hover = false, pressed = false, near = false, px = 0, stretch = 0, p = 0, p0 = 0, t0 = 0, raf = 0, pid = null, P;
+    var hover = false, pressed = false, near = false, px = 0, p = 0, p0 = 0, t0 = 0, raf = 0, pid = null, P;
     function params2() {
       var cs = getComputedStyle(btn);
       P = {
@@ -2198,7 +2197,7 @@
         return;
       }
       var w = btn.offsetWidth, h = btn.offsetHeight, g = pressed ? 1 : 0;
-      btn.style.transform = g || stretch ? "translateX(" + (stretch / 2).toFixed(2) + "px) scale(" + ((w + GROW_W * g + Math.abs(stretch)) / w).toFixed(4) + "," + ((h + GROW_H * g) / h).toFixed(4) + ")" : "";
+      btn.style.transform = g ? "scale(" + ((w + GROW_W) / w).toFixed(4) + "," + ((h + GROW_H) / h).toFixed(4) + ")" : "";
     }
     function tick(now) {
       raf = 0;
@@ -2218,10 +2217,9 @@
     }
     function track(e) {
       var r = btn.getBoundingClientRect(), w = btn.offsetWidth, h = btn.offsetHeight;
-      var x = e.clientX - ((r.left + r.right) / 2 - stretch / 2 - w / 2), y = e.clientY - ((r.top + r.bottom) / 2 - h / 2);
+      var x = e.clientX - ((r.left + r.right) / 2 - w / 2), y = e.clientY - ((r.top + r.bottom) / 2 - h / 2);
       var ox = x < 0 ? -x : x > w ? x - w : 0, oy = y < 0 ? -y : y > h ? y - h : 0;
       near = ox <= OUT_X && oy <= OUT_Y;
-      stretch = near && ox > 0 ? (x < 0 ? -1 : 1) * Math.min(STRETCH, ox) : 0;
       px = Math.max(0, Math.min(w, x));
     }
     btn.addEventListener("pointerenter", function(e) {
@@ -2242,7 +2240,6 @@
       params2();
       pressed = true;
       pid = e.pointerId;
-      stretch = 0;
       track(e);
       p0 = p;
       t0 = performance.now();
@@ -2268,7 +2265,6 @@
       if (!pressed) return;
       pressed = false;
       pid = null;
-      stretch = 0;
       p0 = p;
       t0 = performance.now();
       btn.style.transition = "transform 80ms cubic-bezier(.3, 0, .2, 1)";
@@ -2279,7 +2275,6 @@
         params2();
         pressed = true;
         near = true;
-        stretch = 0;
         px = btn.offsetWidth / 2;
         p0 = p;
         t0 = performance.now();

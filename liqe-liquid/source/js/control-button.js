@@ -9,14 +9,13 @@ import { state } from './state.js';
    - press: on top of hover, x(B + P g) where g is a gaussian around the pointer's x (sigma 30 px, even top to
      bottom) that follows the pointer while held: dark B 1.10 P .33 (both buttons), light B 1.05 P .05;
      it comes in within 2 frames and the button grows 3 px wide and 1 px tall (174 -> 180, 146 -> 152 device px);
-   - dragged out while held: the near edge follows the pointer, at most 6 px; past 7 px sideways or 12 px above
-     or below it snaps back to the pressed size and the pointer light goes (the x B part stays);
+   - dragged out while held: past 7 px sideways or 12 px above or below the pointer light goes (the x B part stays);
+     the recording also showed the near edge following the pointer (up to 6 px); left out, the user's call;
    - release: the size eases back over ~5 frames; the light holds ~40 ms, then fades back to hover with a ~130 ms
      time constant (188 -> 138 green over ~0.5 s).
-   shortcut: the stretch is symmetric; the recording reads as the right edge leading the pointer by ~7 px, which
-   may be the arrow cursor's shape in the tracking. Light-appearance B and P are from band median and max
+   Light-appearance B and P are from band median and max
    in the recording (grey clips at white there). */
-var SIGMA = 30, GROW_W = 3, GROW_H = 1, STRETCH = 6, OUT_X = 7, OUT_Y = 12, HOLD = 40, TAU = 130, ATTACK = 33;
+var SIGMA = 30, GROW_W = 3, GROW_H = 1, OUT_X = 7, OUT_Y = 12, HOLD = 40, TAU = 130, ATTACK = 33;
 function num(cs, n, d) { var v = parseFloat(cs.getPropertyValue(n)); return isNaN(v) ? d : v; }
 function makeGlassButton(btn) {
   if (btn.__liqe) return btn.__liqe;
@@ -24,7 +23,7 @@ function makeGlassButton(btn) {
   dim.className = 'liqe-glass-btn-dim'; glow.className = 'liqe-glass-btn-glow';
   dim.setAttribute('aria-hidden', 'true'); glow.setAttribute('aria-hidden', 'true');
   btn.insertBefore(glow, btn.firstChild); btn.insertBefore(dim, glow);
-  var hover = false, pressed = false, near = false, px = 0, stretch = 0, p = 0, p0 = 0, t0 = 0, raf = 0, pid = null, P;
+  var hover = false, pressed = false, near = false, px = 0, p = 0, p0 = 0, t0 = 0, raf = 0, pid = null, P;
   function params() {
     var cs = getComputedStyle(btn);
     P = { face: cs.getPropertyValue('--liqe-gb-face').trim() || 'rgb(62,62,62)', H: num(cs, '--liqe-gb-hover', 1),
@@ -42,7 +41,7 @@ function makeGlassButton(btn) {
     }).join(',') + ')';
     if (state.calm) { btn.style.transform = ''; return; }
     var w = btn.offsetWidth, h = btn.offsetHeight, g = pressed ? 1 : 0;
-    btn.style.transform = g || stretch ? 'translateX(' + (stretch / 2).toFixed(2) + 'px) scale(' + ((w + GROW_W * g + Math.abs(stretch)) / w).toFixed(4) + ',' + ((h + GROW_H * g) / h).toFixed(4) + ')' : '';
+    btn.style.transform = g ? 'scale(' + ((w + GROW_W) / w).toFixed(4) + ',' + ((h + GROW_H) / h).toFixed(4) + ')' : '';
   }
   function tick(now) {
     raf = 0;
@@ -54,19 +53,18 @@ function makeGlassButton(btn) {
   }
   function run() { if (state.calm) { p = pressed ? 1 : 0; paint(); return; } if (!raf) raf = requestAnimationFrame(tick); }
   function track(e) {
-    // pointer in the button's own (untransformed) box: the transform keeps its centre, shifted by stretch / 2
+    // pointer in the button's own (untransformed) box: the scale keeps its centre
     var r = btn.getBoundingClientRect(), w = btn.offsetWidth, h = btn.offsetHeight;
-    var x = e.clientX - ((r.left + r.right) / 2 - stretch / 2 - w / 2), y = e.clientY - ((r.top + r.bottom) / 2 - h / 2);
+    var x = e.clientX - ((r.left + r.right) / 2 - w / 2), y = e.clientY - ((r.top + r.bottom) / 2 - h / 2);
     var ox = x < 0 ? -x : x > w ? x - w : 0, oy = y < 0 ? -y : y > h ? y - h : 0;
     near = ox <= OUT_X && oy <= OUT_Y;
-    stretch = near && ox > 0 ? (x < 0 ? -1 : 1) * Math.min(STRETCH, ox) : 0;
     px = Math.max(0, Math.min(w, x));
   }
   btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !btn.disabled) { params(); hover = true; paint(); } });   // params: the theme may have changed
   btn.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hover = false; paint(); } });
   btn.addEventListener('pointerdown', function (e) {
     if (btn.disabled || e.button !== 0) return;
-    params(); pressed = true; pid = e.pointerId; stretch = 0; track(e); p0 = p; t0 = performance.now();
+    params(); pressed = true; pid = e.pointerId; track(e); p0 = p; t0 = performance.now();
     btn.style.transition = 'transform 33ms linear';
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     run();
@@ -79,14 +77,14 @@ function makeGlassButton(btn) {
   }
   function end() {
     if (!pressed) return;
-    pressed = false; pid = null; stretch = 0; p0 = p; t0 = performance.now();
+    pressed = false; pid = null; p0 = p; t0 = performance.now();
     btn.style.transition = 'transform 80ms cubic-bezier(.3, 0, .2, 1)';
     run();
   }
   // keyboard: pressed from the centre, no pointer to follow
   btn.addEventListener('keydown', function (e) {
     if ((e.key === ' ' || e.key === 'Enter') && !pressed && !e.repeat && !btn.disabled) {
-      params(); pressed = true; near = true; stretch = 0; px = btn.offsetWidth / 2; p0 = p; t0 = performance.now();
+      params(); pressed = true; near = true; px = btn.offsetWidth / 2; p0 = p; t0 = performance.now();
       btn.style.transition = 'transform 33ms linear'; run();
     }
   });
