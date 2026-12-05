@@ -11,7 +11,41 @@ let shapes: [(String, Int, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] = [
   ("reg100", 0, 500, 20, 200, 100, -1), ("rect", 0, 20, 160, 260, 140, 24),
   ("clr36", 1, 320, 160, 120, 36, -1), ("clr72", 1, 460, 160, 160, 72, -1)]
 let W: CGFloat = 800, H: CGFloat = 420
+// GP_CONTENT=1: draw a fine grid and a line of text ON every shape (its content), and the same content bare at
+// y + 220 beside it (bottom half is empty), to see whether the glass bends what sits on it
+let content = ProcessInfo.processInfo.environment["GP_CONTENT"] != nil
+struct Marks: View {
+  var body: some View {
+    ZStack {
+      Canvas { c, sz in
+        var p = Path(); var x: CGFloat = 0.5; while x < sz.width { p.move(to: CGPoint(x: x, y: 0)); p.addLine(to: CGPoint(x: x, y: sz.height)); x += 6 }
+        var y: CGFloat = 0.5; while y < sz.height { p.move(to: CGPoint(x: 0, y: y)); p.addLine(to: CGPoint(x: sz.width, y: y)); y += 6 }
+        if ProcessInfo.processInfo.environment["GP_ICONS"] == nil { c.stroke(p, with: .color(.red), lineWidth: 1) }
+      }
+      if ProcessInfo.processInfo.environment["GP_ICONS"] != nil {
+        // SF Symbols edge to edge, so some sit on the rim
+        HStack(spacing: 2) { ForEach(["play.fill", "wifi", "moon.fill", "speaker.wave.2.fill", "sun.max.fill", "bolt.fill", "heart.fill", "star.fill"], id: \.self) { Image(systemName: $0).font(.system(size: 16)) } }.foregroundStyle(.white)
+      } else { Text("Hamburgefonstiv").font(.system(size: 13, weight: .regular)).foregroundStyle(.blue) }
+    }
+  }
+}
 
+// GP_SWATCH=1 (with GP_CONTENT): content is a row of colour patches 16 x 30 pt, centred, to measure vibrancy
+let swatches: [(Double, Double, Double)] = [(0, 0, 0), (64, 64, 64), (128, 128, 128), (192, 192, 192), (255, 255, 255),
+  (200, 40, 40), (40, 170, 60), (40, 80, 220), (0, 122, 255), (255, 200, 0)]
+// GP_SWATCH=semantic: the system's own styles instead (primary, secondary, tertiary, quaternary, blue, red, green, orange,
+// white, black), the way an app colours text and icons
+let semantic: [AnyShapeStyle] = [AnyShapeStyle(.primary), AnyShapeStyle(.secondary), AnyShapeStyle(.tertiary), AnyShapeStyle(.quaternary),
+  AnyShapeStyle(Color.blue), AnyShapeStyle(Color.red), AnyShapeStyle(Color.green), AnyShapeStyle(Color.orange), AnyShapeStyle(Color.white), AnyShapeStyle(Color.black)]
+struct Swatches: View {
+  var body: some View {
+    HStack(spacing: 0) { ForEach(0..<swatches.count, id: \.self) { i in
+      if ProcessInfo.processInfo.environment["GP_SWATCH"] == "semantic" { Rectangle().fill(semantic[i]).frame(width: 16, height: 30) }
+      else if ProcessInfo.processInfo.environment["GP_SWATCH"] == "glyph" {   // the same styles as an icon and as text, the way labels use them
+        VStack(spacing: 0) { Image(systemName: "square.fill").font(.system(size: 15)).foregroundStyle(semantic[i]); Text("█").font(.system(size: 14)).foregroundStyle(semantic[i]) }.frame(width: 16, height: 30) }
+      else { Rectangle().fill(Color(.sRGB, red: swatches[i].0 / 255, green: swatches[i].1 / 255, blue: swatches[i].2 / 255)).frame(width: 16, height: 30) } } }
+  }
+}
 final class Model: ObservableObject { @Published var img: NSImage? }
 let model = Model()
 struct Probe: View {
@@ -23,9 +57,11 @@ struct Probe: View {
         let s = shapes[k]
         let g: Glass = s.1 == 0 ? .regular : .clear
         Group {
-          if s.6 < 0 { Color.clear.frame(width: s.4, height: s.5).glassEffect(g, in: Capsule()) }
-          else { Color.clear.frame(width: s.4, height: s.5).glassEffect(g, in: RoundedRectangle(cornerRadius: s.6)) }
+          if s.6 < 0 { ZStack { if content { if ProcessInfo.processInfo.environment["GP_SWATCH"] != nil { Swatches() } else { Marks() } } }.frame(width: s.4, height: s.5).glassEffect(g, in: Capsule()) }
+          else { ZStack { if content { if ProcessInfo.processInfo.environment["GP_SWATCH"] != nil { Swatches() } else { Marks() } } }.frame(width: s.4, height: s.5).glassEffect(g, in: RoundedRectangle(cornerRadius: s.6)) }
         }.offset(x: s.2, y: s.3)
+        if content && s.3 < 100 && ProcessInfo.processInfo.environment["GP_SWATCH"] != nil { Swatches().frame(width: s.4, height: s.5).offset(x: s.2, y: s.3 + 220) }
+        else if content && s.3 < 100 { Marks().frame(width: s.4, height: s.5).clipShape(Capsule()).offset(x: s.2, y: s.3 + 220) }
       }
     }.frame(width: W, height: H, alignment: .topLeading)
   }

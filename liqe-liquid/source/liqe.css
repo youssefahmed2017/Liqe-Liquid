@@ -99,6 +99,11 @@
   text-shadow: 0 0 14px var(--liqe-halo, transparent), 0 1px 2px var(--liqe-halo, transparent);
 }
 .liqe[data-ink="auto"].liqe--ink-ready { transition: --liqe-tint .35s ease, --liqe-ink .35s ease; }
+/* label levels on glass (macOS vibrancy, measured; Guard writes --liqe-label-2..4, see contrast.js). Without
+   samples Guard can't place them, so they fall back to the primary ink, which it does check. */
+.liqe .liqe-secondary { color: var(--liqe-label-2, inherit); }
+.liqe .liqe-tertiary { color: var(--liqe-label-3, inherit); }
+.liqe .liqe-quaternary { color: var(--liqe-label-4, inherit); }
 
 /* ---------- Dock ----------
    A glass bar of items that magnify toward the pointer (Liqe.dock). Items grow upward. */

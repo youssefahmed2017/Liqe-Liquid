@@ -1100,6 +1100,9 @@
   function lum(rgb) {
     return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
   }
+  function enc(L) {
+    return L <= 31308e-7 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - 0.055;
+  }
   function ratio(a, b) {
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   }
@@ -1139,8 +1142,7 @@
     }
     var raw = samples;
     if (samples && s.flat && s.refracting) samples = samples.map(function(L) {
-      var v = L <= 31308e-7 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - 0.055;
-      return lin(255 * s.flat(v));
+      return lin(255 * s.flat(enc(L)));
     });
     var target = s.opts.target || 4.5, glow = s.glows ? PRESS_GLOW : 0, a, textL, tintL;
     var adaptive = s.el.getAttribute("data-ink") === "auto" && samples && samples.length;
@@ -1185,6 +1187,21 @@
     s.ratio = samples && samples.length ? worstRatio(samples, textL, tintL, s.alpha, glow) : null;
     s.target = target;
     s.level = lvl;
+    vibrancy(s, samples, textL, tintL, target);
+  }
+  var VIB_LIGHT_INK = [76, 51, 38];
+  var VIB_DARK_INK = [-102, -77, -64];
+  function vibrancy(s, samples, textL, tintL, target) {
+    if (!samples || !samples.length) return;
+    var srt = samples.slice().sort(function(x, y) {
+      return x - y;
+    }), lightInk = textL > 0.5;
+    var g = 255 * enc(blend(s.alpha, tintL, srt[srt.length >> 1])), off = lightInk ? VIB_LIGHT_INK : VIB_DARK_INK;
+    for (var i = 0; i < 3; i++) {
+      var v = Math.max(0, Math.min(255, g + off[i])), step = lightInk ? 3 : -3, floor = i ? Math.min(3, target) : target;
+      while (worstRatio(samples, lum([v, v, v]), tintL, s.alpha, 0) < floor && v > 0 && v < 255) v = Math.max(0, Math.min(255, v + step));
+      s.el.style.setProperty("--liqe-label-" + (i + 2), "rgb(" + Math.round(v) + "," + Math.round(v) + "," + Math.round(v) + ")");
+    }
   }
   function domSampler(el2) {
     return function(rect) {

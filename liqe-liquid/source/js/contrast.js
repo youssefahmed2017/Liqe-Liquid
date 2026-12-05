@@ -13,6 +13,7 @@ function parseColor(str) {
 }
 function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
 function lum(rgb) { return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]); }
+function enc(L) { return L <= 0.0031308 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - 0.055; }
 function ratio(a, b) { return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
 // Browsers composite alpha in gamma-encoded sRGB, so blend there.
 function blend(a, Lt, Lb) { var g = 1 / 2.2; return Math.pow(a * Math.pow(Lt, g) + (1 - a) * Math.pow(Lb, g), 2.2); }
@@ -50,7 +51,7 @@ function guard(s, immediate) {
   if (s.opts.sample) { try { samples = s.opts.sample(s.el.getBoundingClientRect()); } catch (e) { samples = null; } }
   // contrast is judged against what the glass shows, not the raw backdrop: light glass lifts black to ~0.4
   var raw = samples;
-  if (samples && s.flat && s.refracting) samples = samples.map(function (L) { var v = L <= 0.0031308 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - 0.055; return lin(255 * s.flat(v)); });
+  if (samples && s.flat && s.refracting) samples = samples.map(function (L) { return lin(255 * s.flat(enc(L))); });
   var target = s.opts.target || 4.5, glow = s.glows ? PRESS_GLOW : 0, a, textL, tintL;
   var adaptive = s.el.getAttribute('data-ink') === 'auto' && samples && samples.length;
   if (adaptive) {
@@ -91,6 +92,29 @@ function guard(s, immediate) {
   s.ratio = samples && samples.length ? worstRatio(samples, textL, tintL, s.alpha, glow) : null;
   s.target = target;
   s.level = lvl;
+  vibrancy(s, samples, textL, tintL, target);
+}
+
+/* Vibrancy, measured on macOS 27 glass (glassprobe GP_SWATCH=glyph, icons and text alike): primary labels are solid
+   ink; secondary, tertiary and quaternary labels are what the glass shows shifted toward the ink, by
+   +76 / +51 / +38 sRGB levels under white ink (plus-lighter) and -102 / -77 / -64 under black ink (plus-darker).
+   Fixed colours are drawn unchanged, so only .liqe-secondary / -tertiary / -quaternary get it.
+   Guard floor (the user's call): a level that would fall under its floor is pushed toward the ink until it passes:
+   secondary keeps the text target (4.5:1), tertiary and quaternary use 3:1, the rule for large text and icons, so
+   they're meant for icons, large text and placeholders (with 4.5:1 for all three, all three came out the same grey).
+   shortcut: one colour per surface, from the median of what the glass shows; macOS shifts every pixel by its own
+   backdrop (the web can't: children of a backdrop-filter don't blend with it, and Chrome has no plus-darker).
+   System colours (blue, red, ...) shift with the glass too; not fitted, left as they are. */
+var VIB_LIGHT_INK = [76, 51, 38], VIB_DARK_INK = [-102, -77, -64];
+function vibrancy(s, samples, textL, tintL, target) {
+  if (!samples || !samples.length) return;
+  var srt = samples.slice().sort(function (x, y) { return x - y; }), lightInk = textL > 0.5;
+  var g = 255 * enc(blend(s.alpha, tintL, srt[srt.length >> 1])), off = lightInk ? VIB_LIGHT_INK : VIB_DARK_INK;
+  for (var i = 0; i < 3; i++) {
+    var v = Math.max(0, Math.min(255, g + off[i])), step = lightInk ? 3 : -3, floor = i ? Math.min(3, target) : target;
+    while (worstRatio(samples, lum([v, v, v]), tintL, s.alpha, 0) < floor && v > 0 && v < 255) v = Math.max(0, Math.min(255, v + step));
+    s.el.style.setProperty('--liqe-label-' + (i + 2), 'rgb(' + Math.round(v) + ',' + Math.round(v) + ',' + Math.round(v) + ')');
+  }
 }
 
 // Guard for ordinary pages: probe a grid of points under the surface and read what's
