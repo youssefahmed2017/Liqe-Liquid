@@ -1688,14 +1688,15 @@
     var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];
     function paint() {
       var q = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
+      var f = k.base >= k.end ? k.end + kl : k.base <= 0 ? 0 : x + kl / 2;
       if (vert) {
         k.y = k.end - x;
         k.squash = 1 / q;
-        fill.style.height = (x + kl / 2).toFixed(2) + "px";
+        fill.style.height = f.toFixed(2) + "px";
       } else {
         k.x = x;
         k.squash = q;
-        fill.style.width = (x + kl / 2).toFixed(2) + "px";
+        fill.style.width = f.toFixed(2) + "px";
       }
       k.paint();
     }

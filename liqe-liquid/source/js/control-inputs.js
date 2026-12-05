@@ -123,8 +123,12 @@ function makeSlider(input) {
   var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];
   function paint() {
     var q = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
-    if (vert) { k.y = k.end - x; k.squash = 1 / q; fill.style.height = (x + kl / 2).toFixed(2) + 'px'; }
-    else { k.x = x; k.squash = q; fill.style.width = (x + kl / 2).toFixed(2) + 'px'; }
+    /* the fill ends at the lens centre, except at the value's ends: measured ("Screen Recording 2026-12-05 at
+       12.42.24 PM", vertical NSSlider, 60 fps, 2x), at max the blue reaches the track end and at min it is gone,
+       from the frame the value gets there, while the lens may still be travelling. Seen only through the glass. */
+    var f = k.base >= k.end ? k.end + kl : k.base <= 0 ? 0 : x + kl / 2;
+    if (vert) { k.y = k.end - x; k.squash = 1 / q; fill.style.height = f.toFixed(2) + 'px'; }
+    else { k.x = x; k.squash = q; fill.style.width = f.toFixed(2) + 'px'; }
     k.paint();
   }
   function place() {
