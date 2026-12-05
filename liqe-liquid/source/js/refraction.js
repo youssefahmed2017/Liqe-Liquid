@@ -433,7 +433,8 @@ function buildFilter(s) {
   }
   add('feColorMatrix', { 'in': 'd', type: 'saturate', values: p.sat, result: 'sat' });
   if (p.native === 3) {
-    // measured: luminance -> 32/255 + 0.61 Y, colour around it x1.08 (one linear matrix)
+    // measured: luminance -> 32/255 + 0.61 Y, colour around it x1.08 (one linear matrix). The same in light appearance
+    // (macOS 27, system set to Light, 21 backdrops: 32 + 0.604 in), so thick glass doesn't follow the theme.
     var kk = 1.08, kl = 0.61 - kk, LR = 0.2126, LG = 0.7152, LB = 0.0722, off = (32 / 255).toFixed(4);
     var row = function (c) { return [kl * LR + (c === 0 ? kk : 0), kl * LG + (c === 1 ? kk : 0), kl * LB + (c === 2 ? kk : 0)].map(function (v) { return v.toFixed(4); }).join(' ') + ' 0 ' + off; };
     add('feColorMatrix', { 'in': 'sat', type: 'matrix', values: row(0) + '  ' + row(1) + '  ' + row(2) + '  0 0 0 1 0', result: 'sat' });
