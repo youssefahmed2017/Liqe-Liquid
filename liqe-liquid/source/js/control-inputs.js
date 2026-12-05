@@ -107,7 +107,17 @@ function makeSlider(input) {
   input.parentNode.insertBefore(wrap, input);
   var track = document.createElement('span'); track.className = 'liqe-slider-track';
   var fill = document.createElement('span'); fill.className = 'liqe-slider-fill'; track.appendChild(fill);
-  wrap.appendChild(track); wrap.appendChild(input); hideInput(input);
+  wrap.appendChild(track);
+  if (input.list) {   // tick marks: a dot per <datalist> value; shortcut: read once, re-mount after changing min/max or the list
+    var ticks = document.createElement('span'); ticks.className = 'liqe-slider-ticks'; ticks.setAttribute('aria-hidden', 'true');
+    var lo = +input.min || 0, hi = input.max === '' ? 100 : +input.max;
+    [].forEach.call(input.list.options, function (o) {
+      var t = document.createElement('i'); t.style.setProperty('--v', Math.min(1, Math.max(0, (+o.value - lo) / ((hi - lo) || 1))));
+      ticks.appendChild(t);
+    });
+    wrap.appendChild(ticks);
+  }
+  wrap.appendChild(input); hideInput(input);
   var k = new Knob(knobEl('sl'), spec); wrap.appendChild(k.el);
   // x: knob offset along the track from its start (left, or bottom when vertical)
   var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];

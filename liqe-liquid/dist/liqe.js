@@ -1669,6 +1669,18 @@
     fill.className = "liqe-slider-fill";
     track.appendChild(fill);
     wrap.appendChild(track);
+    if (input.list) {
+      var ticks = document.createElement("span");
+      ticks.className = "liqe-slider-ticks";
+      ticks.setAttribute("aria-hidden", "true");
+      var lo = +input.min || 0, hi = input.max === "" ? 100 : +input.max;
+      [].forEach.call(input.list.options, function(o) {
+        var t = document.createElement("i");
+        t.style.setProperty("--v", Math.min(1, Math.max(0, (+o.value - lo) / (hi - lo || 1))));
+        ticks.appendChild(t);
+      });
+      wrap.appendChild(ticks);
+    }
     wrap.appendChild(input);
     hideInput(input);
     var k = new Knob(knobEl("sl"), spec);

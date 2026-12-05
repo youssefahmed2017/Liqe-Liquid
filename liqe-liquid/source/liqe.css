@@ -143,6 +143,7 @@
   --liqe-accent-solid: #007aff;    /* default button, progress */
   --liqe-ctl-off: #343434;         /* checkbox, radio */
   --liqe-track: rgba(255, 255, 255, .098);  /* switch and slider track: translucent, #343434 on the window colour */
+  --liqe-tick: rgba(255, 255, 255, .25);    /* slider tick dots: #565656 on #1e1e1e */
   --liqe-ctl-fill: #2f2f2f;        /* push, segmented, popup */
   --liqe-ctl-text: rgba(255, 255, 255, .85);
   --liqe-ctl-font: 13px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -161,6 +162,7 @@
     --liqe-accent: #007aff; --liqe-accent-solid: #007aff; --liqe-accent-on: #007aff;
     --liqe-ctl-off: #e6e6e6;                  /* checkbox, radio */
     --liqe-track: rgba(0, 0, 0, .1);          /* switch/slider track: #e4e4e4-#e6e6e6 on white */
+    --liqe-tick: rgba(0, 0, 0, .26);          /* slider tick dots: #bdbdbd on white */
     --liqe-ctl-fill: #ececec;                 /* push, segmented, popup */
     --liqe-ctl-text: rgba(0, 0, 0, .85);
     --liqe-seg-sep: rgba(0, 0, 0, .23);       /* #b5b5b5 on #ececec */
@@ -173,6 +175,7 @@
   --liqe-accent: #007aff; --liqe-accent-solid: #007aff; --liqe-accent-on: #007aff;
   --liqe-ctl-off: #e6e6e6;
   --liqe-track: rgba(0, 0, 0, .1);
+  --liqe-tick: rgba(0, 0, 0, .26);
   --liqe-ctl-fill: #ececec;
   --liqe-ctl-text: rgba(0, 0, 0, .85);
   --liqe-seg-sep: rgba(0, 0, 0, .23);
@@ -221,6 +224,12 @@
 .liqe-slider .liqe-ctl-input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 16px; }
 .liqe-slider .liqe-ctl-input::-moz-range-thumb { width: 20px; height: 16px; border: 0; }
 .liqe-knob--sl { left: -3px; top: 0; width: 26px; height: 21.5px; border-radius: 10.75px; --r: 10.75px; }
+/* tick marks (<input list> -> <datalist>): 2px dots, one per value at the knob centre's stops, 7px off the
+   track centre line, below it (right of it when vertical). Measured from NSSlider numberOfTickMarks = 11. */
+.liqe-slider-ticks { position: absolute; inset: 0; pointer-events: none; }
+.liqe-slider-ticks i { position: absolute; width: 2px; height: 2px; border-radius: 1px; background: var(--liqe-tick);
+  left: calc(10px + var(--v) * (100% - 20px) - 1px); top: 17px; }
+.liqe-slider--v .liqe-slider-ticks i { left: 17px; top: auto; bottom: calc(10px + var(--v) * (100% - 20px) - 1px); }
 /* vertical slider: the horizontal one turned 90 degrees (measured), filling from the bottom; 120px tall like the probe's NSSlider */
 .liqe-slider--v { width: 22px; height: 120px; }
 .liqe-slider--v .liqe-slider-track { left: 8px; right: auto; top: 0; bottom: 0; width: 6px; height: auto; }

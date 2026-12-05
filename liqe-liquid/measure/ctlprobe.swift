@@ -77,7 +77,8 @@ class App: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSToolbarDele
     for (k, s) in [("switch_small", NSControl.ControlSize.small), ("switch_mini", .mini), ("switch_large", .large)] { let w = NSSwitch(); w.controlSize = s; add(k, w) }
     func slider(_ k: String, _ v: Double, _ f: (NSSlider) -> Void = { _ in }) { let s = NSSlider(value: v, minValue: 0, maxValue: 100, target: nil, action: nil); f(s); add(k, s, s.sliderType == .circular || s.isVertical ? nil : NSSize(width: 240, height: 28)) }
     slider("slider", 40); slider("slider_ticks", 60) { $0.numberOfTickMarks = 11 }; slider("slider_small", 30) { $0.controlSize = .small }
-    slider("slider_v", 50) { $0.isVertical = true; $0.setFrameSize(NSSize(width: 28, height: 120)) }; slider("slider_circular", 25) { $0.sliderType = .circular }
+    slider("slider_v", 50) { $0.isVertical = true; $0.setFrameSize(NSSize(width: 28, height: 120)) }
+    slider("slider_v_ticks", 50) { $0.isVertical = true; $0.numberOfTickMarks = 11; $0.setFrameSize(NSSize(width: 28, height: 120)) }; slider("slider_circular", 25) { $0.sliderType = .circular }
     add("check_off", NSButton(checkboxWithTitle: "Checkbox", target: nil, action: nil))
     let c1 = NSButton(checkboxWithTitle: "Checked", target: nil, action: nil); c1.state = .on; add("check_on", c1)
     let c2 = NSButton(checkboxWithTitle: "Mixed", target: nil, action: nil); c2.allowsMixedState = true; c2.state = .mixed; add("check_mixed", c2)
@@ -218,4 +219,6 @@ class App: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSToolbarDele
     }
   }
 }
-let app = NSApplication.shared; app.setActivationPolicy(.regular); let d = App(); app.delegate = d; app.run()
+let app = NSApplication.shared; app.setActivationPolicy(.regular)
+if let a = ProcessInfo.processInfo.environment["CTL_APPEARANCE"] { app.appearance = NSAppearance(named: a == "light" ? .aqua : .darkAqua) }   // CTL_APPEARANCE=light|dark
+let d = App(); app.delegate = d; app.run()
