@@ -87,23 +87,40 @@ function makeSwitch(input) {
   return input.__liqe;
 }
 
+/* Vertical slider (orient="vertical" or a vertical writing-mode): ctlprobe's NSSlider (isVertical, 28x120 pt),
+   recorded at 60 fps, 2x, with measure/rec_slider.py beside the horizontal one, same posted presses:
+   - knob 38x32 -> lens 52x44 device px in both, and press and release frame for frame the same, so it is the
+     horizontal slider turned 90 degrees, filling from the bottom, on the same KNOB.sl tables;
+   - FOLLOW / SQUASH are the horizontal fits, scored with the shipped w 23 z 0.8 on the same tracker, rms device px:
+     slow drag (60 pt / 900 ms) vertical 4.9, 5.9 vs horizontal 4.9; drag from the track end 0.55-0.64 vs 0.52;
+     quick drag (80 pt / 250 ms) 14.6-15.9 vs 15.6; flick (90 pt / 80 ms) 7.9-10.9 vs 16.3 (one run).
+     The axes agree, so one spring serves both. Quick drags misfit on both axes and a free fit does no better
+     (12 px), so that is a limit of the follow model itself, not of the vertical slider.
+   shortcut: 3 vertical passes but 1 horizontal pass (the probe's horizontal slider stopped taking posted drags);
+     re-record the horizontal side with rec_slider.py if the flick numbers matter. */
+var KNOB_V = Object.assign({}, KNOB.sl, { rest: [KNOB.sl.rest[1], KNOB.sl.rest[0]], lens: [KNOB.sl.lens[1], KNOB.sl.lens[0]] });
 function makeSlider(input) {
   if (input.__liqe) return input.__liqe;
-  var wrap = document.createElement('span'); wrap.className = 'liqe-slider';
+  var vert = input.getAttribute('orient') === 'vertical' || /^vertical/.test(getComputedStyle(input).writingMode);
+  var spec = vert ? KNOB_V : KNOB.sl, kl = vert ? spec.rest[1] : spec.rest[0];   // knob length along the track
+  var wrap = document.createElement('span'); wrap.className = 'liqe-slider' + (vert ? ' liqe-slider--v' : '');
   input.parentNode.insertBefore(wrap, input);
   var track = document.createElement('span'); track.className = 'liqe-slider-track';
   var fill = document.createElement('span'); fill.className = 'liqe-slider-fill'; track.appendChild(fill);
   wrap.appendChild(track); wrap.appendChild(input); hideInput(input);
-  var k = new Knob(knobEl('sl'), KNOB.sl); wrap.appendChild(k.el);
+  var k = new Knob(knobEl('sl'), spec); wrap.appendChild(k.el);
+  // x: knob offset along the track from its start (left, or bottom when vertical)
   var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];
   function paint() {
-    k.x = x; k.squash = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
-    fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + 'px'; k.paint();
+    var q = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
+    if (vert) { k.y = k.end - x; k.squash = 1 / q; fill.style.height = (x + kl / 2).toFixed(2) + 'px'; }
+    else { k.x = x; k.squash = q; fill.style.width = (x + kl / 2).toFixed(2) + 'px'; }
+    k.paint();
   }
   function place() {
     var min = +input.min || 0, max = input.max === '' ? 100 : +input.max, v = (+input.value - min) / ((max - min) || 1);
-    var W = wrap.clientWidth, kw = KNOB.sl.rest[0];
-    k.base = v * (W - kw); k.end = W - kw;
+    var L = vert ? wrap.clientHeight : wrap.clientWidth;
+    k.base = v * (L - kl); k.end = L - kl;
     if (live && !state.calm && x !== null) k.kick();
     else { x = k.base; xv = d = dv = 0; paint(); }
   }

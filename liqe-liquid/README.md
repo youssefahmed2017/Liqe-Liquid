@@ -278,6 +278,7 @@ Markup is plain HTML inputs, so keyboard and screen readers work as usual:
 ```html
 <input type="checkbox" class="liqe-switch">            <!-- add liqe-switch--small for the small size -->
 <input type="range" class="liqe-slider" min="0" max="100" value="40">
+<input type="range" class="liqe-slider" orient="vertical" min="0" max="100" value="50">  <!-- or writing-mode: vertical-lr; direction: rtl -->
 <label><input type="checkbox" class="liqe-check"> Snap to grid</label>
 <label><input type="radio" name="r" class="liqe-radio"> Fit</label>
 <div class="liqe-segmented" role="radiogroup"><label><input type="radio" name="s"><span>Day</span></label>…</div>
@@ -302,6 +303,7 @@ How it was measured: `measure/ctlprobe.swift` is a native window holding NSSwitc
 - **Only the switch and slider knobs are glass.** Pressed, the white face fades while the knob grows into a lens.
   - Switch lens: 52×33 (×1.63), over about 200 ms.
   - Slider lens: 26×21.5 (×1.3), over about 120 ms.
+  - Vertical slider: the horizontal one turned 90°, filling from the bottom (knob 16×20, lens 21.5×26). The vertical NSSlider was recorded beside the horizontal one with the same posted presses: knob size, lens size, and press and release timing matched frame for frame. Its lens lighting does not turn: the milky gradient and rim light stay on the up- and down-facing edges. Drag-follow and squash reuse the horizontal fits. Scored on both axes with the same tracker, they agree: slow drags give rms 4.9–5.9 device px vertical against 4.9 horizontal, and quick drags give 14.6–15.9 against 15.6. Quick drags misfit equally on both axes, which is a limit of the follow model. These runs were recorded with ffmpeg through `measure/rec_slider.py`, because ctlprobe's own ScreenCaptureKit recorder reached only about 30 fps in Low Power Mode. Frames: `measure/frames/slider-vertical-frames.png`.
   - Checkbox, radio and segmented stay flat, as on the Mac. They only tint while pressed.
 - **The knob lens (`data-meniscus="knob"`) pulls the backdrop outward** and shows a shrunken view, about 0.75 at the centre line.
   - Outward pull: 0 on the ring, peaking at 9 device px at 7 px depth, then easing linearly to 0 at the centre.

@@ -221,6 +221,15 @@
 .liqe-slider .liqe-ctl-input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 16px; }
 .liqe-slider .liqe-ctl-input::-moz-range-thumb { width: 20px; height: 16px; border: 0; }
 .liqe-knob--sl { left: -3px; top: 0; width: 26px; height: 21.5px; border-radius: 10.75px; --r: 10.75px; }
+/* vertical slider: the horizontal one turned 90 degrees (measured), filling from the bottom; 120px tall like the probe's NSSlider */
+.liqe-slider--v { width: 22px; height: 120px; }
+.liqe-slider--v .liqe-slider-track { left: 8px; right: auto; top: 0; bottom: 0; width: 6px; height: auto; }
+.liqe-slider--v .liqe-slider-fill { top: auto; left: 0; right: 0; bottom: 0; }
+.liqe-slider--v .liqe-ctl-input { width: 100%; height: 100%; writing-mode: vertical-lr; direction: rtl; }   /* the input also carries .liqe-slider, whose 22px height would win */
+.liqe-slider--v .liqe-ctl-input::-webkit-slider-thumb { width: 16px; height: 20px; }
+.liqe-slider--v .liqe-ctl-input::-moz-range-thumb { width: 16px; height: 20px; }
+.liqe-slider--v .liqe-knob--sl { left: 0; top: -3px; width: 21.5px; height: 26px; }
+/* its milky lens keeps the top-to-bottom gradient: measured, the lighting stays on up/down-facing edges (the caps), it does not turn with the lens */
 
 /* checkbox and radio: 16x16 */
 input.liqe-check, input.liqe-radio {

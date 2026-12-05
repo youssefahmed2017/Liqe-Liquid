@@ -1655,10 +1655,13 @@
     input.__liqe = { wrap, knob: k };
     return input.__liqe;
   }
+  var KNOB_V = Object.assign({}, KNOB.sl, { rest: [KNOB.sl.rest[1], KNOB.sl.rest[0]], lens: [KNOB.sl.lens[1], KNOB.sl.lens[0]] });
   function makeSlider(input) {
     if (input.__liqe) return input.__liqe;
+    var vert = input.getAttribute("orient") === "vertical" || /^vertical/.test(getComputedStyle(input).writingMode);
+    var spec = vert ? KNOB_V : KNOB.sl, kl = vert ? spec.rest[1] : spec.rest[0];
     var wrap = document.createElement("span");
-    wrap.className = "liqe-slider";
+    wrap.className = "liqe-slider" + (vert ? " liqe-slider--v" : "");
     input.parentNode.insertBefore(wrap, input);
     var track = document.createElement("span");
     track.className = "liqe-slider-track";
@@ -1668,20 +1671,27 @@
     wrap.appendChild(track);
     wrap.appendChild(input);
     hideInput(input);
-    var k = new Knob(knobEl("sl"), KNOB.sl);
+    var k = new Knob(knobEl("sl"), spec);
     wrap.appendChild(k.el);
     var x = null, xv = 0, d = 0, dv = 0, lastT = 0, live = false, lensW = KNOB.sl.lens[0];
     function paint() {
-      k.x = x;
-      k.squash = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
-      fill.style.width = (x + KNOB.sl.rest[0] / 2).toFixed(2) + "px";
+      var q = Math.min(SQUASH.hi, Math.max(SQUASH.lo, 1 + d / lensW));
+      if (vert) {
+        k.y = k.end - x;
+        k.squash = 1 / q;
+        fill.style.height = (x + kl / 2).toFixed(2) + "px";
+      } else {
+        k.x = x;
+        k.squash = q;
+        fill.style.width = (x + kl / 2).toFixed(2) + "px";
+      }
       k.paint();
     }
     function place() {
       var min = +input.min || 0, max = input.max === "" ? 100 : +input.max, v = (+input.value - min) / (max - min || 1);
-      var W = wrap.clientWidth, kw = KNOB.sl.rest[0];
-      k.base = v * (W - kw);
-      k.end = W - kw;
+      var L = vert ? wrap.clientHeight : wrap.clientWidth;
+      k.base = v * (L - kl);
+      k.end = L - kl;
       if (live && !state.calm && x !== null) k.kick();
       else {
         x = k.base;
