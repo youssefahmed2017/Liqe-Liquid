@@ -1,0 +1,127 @@
+# Liqe-Liquid
+
+> Open-source liquid glass for the web (MIT, npm `@liqeliquid/liqe-liquid`). Glass surfaces that bend light at their edges, controls whose look and motion are measured from macOS 27, and Guard, which keeps text on glass at 4.5:1 contrast. A browser library: plain HTML plus one script and one stylesheet, no framework required.
+
+Real edge refraction works in Chromium browsers (Chrome, Edge, Arc, Opera, Electron). Safari and Firefox get the same material with blur instead of bending; nothing breaks. Check with `Liqe.supportsRefraction`.
+
+## Docs
+
+- [Documentation](https://youssefahmed2017.github.io/Liqe-Liquid/docs.html): full guide, attributes, CSS properties, JavaScript API
+- [Live demos](https://youssefahmed2017.github.io/Liqe-Liquid/)
+- [README](https://github.com/youssefahmed2017/Liqe-Liquid/blob/main/README.md): how each material and control was measured
+- [Source](https://github.com/youssefahmed2017/Liqe-Liquid)
+
+## Install
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css">
+<script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"></script>  <!-- sets window.Liqe -->
+```
+
+```js
+// npm i @liqeliquid/liqe-liquid
+import Liqe from '@liqeliquid/liqe-liquid';
+import '@liqeliquid/liqe-liquid/liqe.css';
+```
+
+It reads `window` and `document` on load: in server-rendered apps (Next.js, Nuxt, SvelteKit) import it on the client only.
+
+## Minimal page
+
+```html
+<!doctype html>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css">
+<script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"></script>
+<body data-liqe-lum="0.25" style="margin:0;min-height:100vh;background:linear-gradient(120deg,#ff8a3d,#2447bd)">
+  <nav class="liqe" data-meniscus="native" data-ink="auto"
+       style="margin:40px;padding:12px 24px;border-radius:99px;display:inline-flex;gap:20px">
+    <a href="#">Home</a> <a href="#">Docs</a>
+  </nav>
+  <script>
+    Liqe.mount(document.querySelector('nav'), { sample: 'dom' });
+    Liqe.controls();
+  </script>
+</body>
+```
+
+Glass needs something behind it to bend: put it over images, gradients, video or scrolling content, never over a flat colour.
+
+## Rules (follow these when generating UI)
+
+1. Glass is for the chrome layer only: toolbars, tab bars, sidebars, floating controls, sheets, menus. Never for content (articles, list rows, cards).
+2. One glass layer. Never put a `.liqe` surface inside or on top of another.
+3. Text on glass must reach 4.5:1 (3:1 for large text and icons). Use `data-ink="auto"` and give Guard a sampler (`sample: 'dom'` or a function); don't hard-code text colours on glass.
+4. Set `border-radius` on the surface; Liqe reads it for the lens shape. Layout (padding, size, position) is yours: the base `.liqe` rule has zero specificity.
+5. Light and dark follow the page: system preference, or `<html data-theme="light|dark">`. Don't build a separate dark style.
+6. Respect motion and transparency preferences: `prefers-reduced-transparency` is automatic; call `Liqe.setCalm(true)` when `prefers-reduced-motion` matches.
+7. At most about 6 surfaces refract at once (`Liqe.maxRefracting`); extra ones fall back to blur. Keep refracting glass for the few surfaces that matter.
+8. Don't call it "Liquid Glass" or use Apple icons, fonts (SF Pro, SF Symbols) or wallpapers with it.
+
+## Surfaces: `class="liqe"` plus attributes
+
+| Attribute | Values | Effect |
+|---|---|---|
+| `data-meniscus` | `soft` (default), `deep`, `liquid`, `panel`, `native`, `native-clear`, `thick`, `off` | Material and edge refraction. `native` and `native-clear` are macOS regular and clear glass, measured. `panel` for sheets, menus, sidebars. `thick` is Control Center tiles. |
+| `data-guard` | `auto` (default), `clear`, `tint`, `frost`, `solid` | Tint level; `auto` solves for the contrast target. |
+| `data-ink` | `auto` | Guard picks light or dark text instead of tinting more. |
+| `data-viscous` | present | Press dip and spring release. |
+| `data-drag` | `free`, `snap-y` | Draggable with stretch and wobble; `snap-y` docks top or bottom. |
+| `data-liqe-lum` | 0 to 1 | On a backdrop element: its average brightness, for `sample: 'dom'`. `data-liqe-lum-grid` gives an N×N map. |
+
+Secondary text on glass: `.liqe-secondary`, `.liqe-tertiary`, `.liqe-quaternary` (vibrant label levels, raised to pass contrast).
+
+## Controls: plain inputs, then `Liqe.controls()`
+
+```html
+<input type="checkbox" class="liqe-switch">                        <!-- liqe-switch--small for small -->
+<input type="range" class="liqe-slider" min="0" max="100" value="40">
+<input type="range" class="liqe-slider" orient="vertical" min="0" max="100" value="50">
+<input type="range" class="liqe-slider" list="ticks" min="0" max="100" value="60">  <!-- tick dots from <datalist id="ticks"> -->
+<label><input type="checkbox" class="liqe-check"> Snap to grid</label>
+<label><input type="radio" name="r" class="liqe-radio"> Fit</label>
+<div class="liqe-segmented" role="radiogroup">
+  <label><input type="radio" name="s" checked><span>Day</span></label>
+  <label><input type="radio" name="s"><span>Week</span></label>
+</div>
+<button class="liqe-glass-btn liqe-glass-btn--capsule">Capsule</button>
+<button class="liqe-glass-btn liqe-glass-btn--prominent">Prominent</button>
+<button class="liqe-push">Cancel</button> <button class="liqe-push liqe-push--default">Save</button>
+<progress class="liqe-progress" max="100" value="45"></progress>
+```
+
+They stay real inputs: read `.checked` / `.value` and listen for `input` / `change` as usual. Keyboard and screen readers work unchanged. Call `Liqe.controls(root)` again after inserting new controls. Push buttons and the progress bar are CSS only.
+
+## JavaScript API (default export, also `window.Liqe`)
+
+| Call | What it does |
+|---|---|
+| `Liqe.mount(el, { sample?, target? })` | Start one surface. `sample`: `'dom'` or `rect => luminanceSamples`. `target`: contrast goal, default 4.5. |
+| `Liqe.autoMount(opts?)` | Mount every `.liqe` element. |
+| `Liqe.unmount(el)` | Stop a surface (call before removing it from the DOM in SPAs). |
+| `Liqe.refresh(el?)` | Recompute one surface or all after changing attributes. |
+| `Liqe.get(el)` | `{ ink, ratio, target, alpha, level, refracting }`: what Guard decided. |
+| `Liqe.controls(root?)` | Upgrade controls under `root`. Single: `Liqe.switch`, `slider`, `checkbox`, `radio`, `segmented`, `glassButton`. |
+| `Liqe.show(el)` / `Liqe.hide(el)` | Appear and dismiss (measured); return promises. |
+| `Liqe.slideIn(el, from)` / `Liqe.slideOut(el, to)` | Edge slide: `'left'`, `'right'`, `'top'`. |
+| `Liqe.genie(el, target, { reverse?, duration? })` | Minimize into, or restore from, an element. |
+| `Liqe.dock(bar, { item?, size?, max?, reach? })` | Dock magnification with a glass label. |
+| `Liqe.group(el, { spacing, blobs })` | Liquid morphing between shapes; returns `{ set, animateTo }`. |
+| `Liqe.spring(opts)` | A spring; returns `{ stop() }`. |
+| `Liqe.setCalm(bool)` | Calm motion. |
+| `Liqe.setReducedTransparency(bool)` | Solid surfaces. |
+| `Liqe.maxRefracting = n` | Refraction budget (default 6). |
+| `Liqe.supportsRefraction` | `true` in Chromium. |
+
+## Frameworks
+
+Mount in an effect after the element exists and unmount on cleanup. React:
+
+```jsx
+useEffect(() => { const el = ref.current; Liqe.mount(el, { sample: 'dom' }); return () => Liqe.unmount(el); }, []);
+useEffect(() => { Liqe.controls(rootRef.current); }, []);
+```
+
+## Optional
+
+- [Lab](https://youssefahmed2017.github.io/Liqe-Liquid/lab.html): tune materials live
+- [npm](https://www.npmjs.com/package/@liqeliquid/liqe-liquid)
