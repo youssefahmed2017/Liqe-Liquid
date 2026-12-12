@@ -1256,9 +1256,9 @@ var CC_OPEN_L = [0, 0, 0.045, 0.18, 0.33, 0.48, 0.605, 0.72, 0.775, 0.835, 0.88,
 var CC_OPEN_A = [0, 0, 0, 0.045, 0.18, 0.33, 0.48, 0.605, 0.72, 0.775, 0.835, 0.88, 0.915, 0.94, 0.955, 0.97, 0.98, 0.985, 0.99, 0.995, 0.995, 0.995, 1];
 var CC_CLOSE_L = [1, 0.975, 0.865, 0.725, 0.58, 0.45, 0.34, 0.25, 0.185, 0.135, 0.095, 0.07, 0.05, 0.04, 0];
 var CC_CLOSE_A = [1, 0.974, 0.879, 0.703, 0.491, 0.374, 0.276, 0.182, 0.135, 0.089, 0.065, 0.045, 0.03, 0.02, 0];
-function curveAt(tab2, ms) {
+function curveAt(tab3, ms) {
   var f = Math.max(0, ms) * 0.06, i = Math.floor(f);
-  return i >= tab2.length - 1 ? tab2[tab2.length - 1] : tab2[i] + (tab2[i + 1] - tab2[i]) * (f - i);
+  return i >= tab3.length - 1 ? tab3[tab3.length - 1] : tab3[i] + (tab3[i + 1] - tab3[i]) * (f - i);
 }
 function pose(s, lam, a, closing) {
   s.pose = { lam, a, closing: !!closing };
@@ -1502,6 +1502,7 @@ var KNOB = {
   }
 };
 var SLIDE = { w: 11.5, z: 0.69, delay: 17 };
+var HOLD = 200;
 function tab(t, ms) {
   var f = Math.max(0, ms) * 0.06, i = Math.floor(f);
   return i >= t.length - 1 ? t[t.length - 1] : t[i] + (t[i + 1] - t[i]) * (f - i);
@@ -1955,13 +1956,19 @@ function makeMark(input, radio) {
     k.kick();
   }
   input.addEventListener("change", change);
-  var hit = input.closest("label") || wrap, held = false;
+  var hit = input.closest("label") || wrap, held = false, long = false, timer = 0;
   hit.addEventListener("pointerdown", function(e) {
     if (input.disabled || e.button !== 0) return;
     held = true;
-    k.press(true);
+    long = false;
+    clearTimeout(timer);
+    timer = setTimeout(function() {
+      long = true;
+      if (held) k.press(true);
+    }, HOLD);
     document.addEventListener("pointerup", function up() {
       held = false;
+      clearTimeout(timer);
       k.press(false);
       document.removeEventListener("pointerup", up, true);
     }, true);
@@ -1970,10 +1977,11 @@ function makeMark(input, radio) {
     if (held) k.press(false);
   });
   hit.addEventListener("pointerenter", function() {
-    if (held) k.press(true);
+    if (held && long) k.press(true);
   });
   hit.addEventListener("pointercancel", function() {
     held = false;
+    clearTimeout(timer);
     k.press(false);
   });
   draw();
@@ -1982,239 +1990,13 @@ function makeMark(input, radio) {
   return input.__liqe;
 }
 
-// source/js/control-segmented.js
-var SEG = { padX: 4, padY: 3, pressW: KNOB.sl.pressW, pressG: KNOB.sl.pressG, relW: KNOB.sl.relW, relG: KNOB.sl.relG, tint: 0.3, stretch: 3e3 };
-function makeSegmented(box) {
-  if (box.__liqe) return box.__liqe;
-  var labels = [].slice.call(box.querySelectorAll(":scope > label"));
-  var inputs = labels.map(function(l) {
-    return l.querySelector("input");
-  });
-  var spans = labels.map(function(l) {
-    return l.querySelector("span");
-  });
-  if (!labels.length) return null;
-  box.classList.add("is-glass");
-  var face = document.createElement("span");
-  face.className = "liqe-seg-face";
-  face.setAttribute("aria-hidden", "true");
-  var el2 = document.createElement("span");
-  el2.className = "liqe-knob liqe-knob--seg";
-  el2.setAttribute("aria-hidden", "true");
-  var glass = document.createElement("span");
-  glass.className = "liqe-knob-glass";
-  el2.appendChild(glass);
-  box.insertBefore(face, box.firstChild);
-  box.appendChild(el2);
-  var spec = { rest: [60, 24], lens: [68, 30], pressW: SEG.pressW, pressG: SEG.pressG, relW: SEG.relW, relG: SEG.relG };
-  var k = new Knob(el2, spec);
-  k.face = face;
-  var H = 24, segs = [];
-  function measure() {
-    H = box.clientHeight || 24;
-    segs = labels.map(function(l) {
-      return { x: l.offsetLeft, w: l.offsetWidth };
-    });
-  }
-  function sel() {
-    for (var i = 0; i < inputs.length; i++) if (inputs[i].checked) return i;
-    return -1;
-  }
-  var x = 0, w = 0, from = null, to = null, slideT = 0, sliding = false, lastX = 0, lastT = 0, vel = 0, shown = sel() >= 0;
-  function widthAt(cx2) {
-    for (var i = 0; i < segs.length - 1; i++) {
-      var a = segs[i].x + segs[i].w / 2, b = segs[i + 1].x + segs[i + 1].w / 2;
-      if (cx2 <= b) {
-        var t = Math.max(0, Math.min(1, (cx2 - a) / (b - a)));
-        return segs[i].w + (segs[i + 1].w - segs[i].w) * t;
-      }
-    }
-    return segs[segs.length - 1].w;
-  }
-  function nearest(cx2) {
-    var best = 0, bd = 1e9;
-    segs.forEach(function(sg, i) {
-      var d = Math.abs(sg.x + sg.w / 2 - cx2);
-      if (d < bd) {
-        bd = d;
-        best = i;
-      }
-    });
-    return best;
-  }
-  function under(px) {
-    for (var i = 0; i < segs.length; i++) if (px >= segs[i].x && px < segs[i].x + segs[i].w) return i;
-    return -1;
-  }
-  function snap() {
-    var i = sel();
-    shown = i >= 0;
-    if (shown) {
-      x = segs[i].x;
-      w = segs[i].w;
-    }
-  }
-  function slideTo(i) {
-    from = { x, w };
-    to = { x: segs[i].x, w: segs[i].w };
-    slideT = performance.now();
-    sliding = true;
-    k.kick();
-  }
-  k.onframe = function(now) {
-    if (sliding) {
-      var tt = (now - slideT - SLIDE.delay) / 1e3, e = 0;
-      if (state.calm || tt > 1.2) e = 1;
-      else if (tt > 0) {
-        var sw = SLIDE.w * 1.6, z = SLIDE.z, wd = sw * Math.sqrt(1 - z * z);
-        e = 1 - Math.exp(-z * sw * tt) * (Math.cos(wd * tt) + z * sw / wd * Math.sin(wd * tt));
-      }
-      x = from.x + (to.x - from.x) * e;
-      w = from.w + (to.w - from.w) * e;
-      if (e === 1) sliding = false;
-    }
-    var dt = Math.max(1, now - lastT);
-    vel = vel * 0.6 + 0.4 * ((x - lastX) / dt * 1e3);
-    lastX = x;
-    lastT = now;
-    if (Math.abs(vel) < 5) vel = 0;
-    return sliding || vel !== 0;
-  };
-  k.paint = function() {
-    var g = this.g, fw = this.w;
-    face.style.transform = "translateX(" + x.toFixed(2) + "px)";
-    face.style.width = w.toFixed(2) + "px";
-    face.style.opacity = shown ? fw.toFixed(3) : "0";
-    if (this.mounted || g > 0) {
-      var W0 = spec.lens[0], H0 = spec.lens[1];
-      var st = Math.min(0.12, Math.abs(vel) / SEG.stretch);
-      var sx = (w + 2 * SEG.padX * g) / W0 * (1 + st), sy = (H + 2 * SEG.padY * g) / H0 * (1 - st * 0.5);
-      el2.style.transform = "translate(" + (x + w / 2 - W0 / 2).toFixed(2) + "px," + ((H - H0) / 2).toFixed(2) + "px) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
-    }
-    box.style.setProperty("--liqe-seg-tint", (SEG.tint * (1 - fw)).toFixed(3));
-    var reach = SEG.padX * g;
-    spans.forEach(function(sp, i) {
-      var a = segs[i].x, b = a + segs[i].w, ov = Math.max(0, Math.min(b, x + w) - Math.max(a, x)) / segs[i].w;
-      sp.style.setProperty("--on", shown ? (ov * fw).toFixed(3) : "0");
-      if (i > 0) {
-        var sxp = a, d = sxp < x - reach ? x - reach - sxp : sxp > x + w + reach ? sxp - x - w - reach : 0;
-        sp.style.setProperty("--sep", shown ? Math.min(1, d / 6).toFixed(3) : "1");
-      }
-    });
-  };
-  function commit(i) {
-    if (i < 0 || inputs[i].checked) return;
-    inputs[i].checked = true;
-    inputs[i].dispatchEvent(new Event("input", { bubbles: true }));
-    inputs[i].dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  var down = false, grab = false, moved = false, gx = 0, px0 = 0, pid = 0;
-  function localX(e) {
-    return e.clientX - box.getBoundingClientRect().left;
-  }
-  box.addEventListener("pointerdown", function(e) {
-    if (e.button !== 0 || box.matches(':disabled, [aria-disabled="true"]')) return;
-    measure();
-    if (!shown) snap();
-    var px = localX(e), i = under(px);
-    if (i < 0 || inputs[i].disabled) return;
-    e.preventDefault();
-    box.setAttribute("data-mouse", "");
-    (inputs[sel()] || inputs[i]).focus({ preventScroll: true, focusVisible: false });
-    down = true;
-    moved = false;
-    px0 = px;
-    pid = e.pointerId;
-    try {
-      box.setPointerCapture(pid);
-    } catch (err) {
-    }
-    grab = shown && px >= x && px <= x + w;
-    gx = px - x;
-    spec.rest = [w, H];
-    spec.lens = [Math.round(w + 2 * SEG.padX), H + 2 * SEG.padY];
-    el2.style.width = spec.lens[0] + "px";
-    el2.style.height = spec.lens[1] + "px";
-    el2.style.setProperty("--r", (spec.lens[1] / 4).toFixed(2) + "px");
-    el2.style.borderRadius = (spec.lens[1] / 4).toFixed(2) + "px";
-    sliding = false;
-    k.press(true);
-  });
-  box.addEventListener("pointermove", function(e) {
-    if (!down) return;
-    var px = localX(e);
-    if (Math.abs(px - px0) > 3) moved = true;
-    if (grab && moved) {
-      var total = segs[segs.length - 1].x + segs[segs.length - 1].w;
-      w = widthAt(px - gx + w / 2);
-      x = Math.max(0, Math.min(total - w, px - gx));
-      k.kick();
-    }
-  });
-  function end(e, cancel) {
-    if (!down) return;
-    down = false;
-    var px = e ? localX(e) : px0, i;
-    if (cancel) i = sel();
-    else if (grab && moved) i = nearest(x + w / 2);
-    else {
-      i = under(px);
-      if (i < 0) i = sel();
-    }
-    if (i >= 0 && !inputs[i].disabled) {
-      commit(i);
-      slideTo(i);
-    }
-    k.press(false);
-  }
-  box.addEventListener("pointerup", function(e) {
-    end(e, false);
-  });
-  box.addEventListener("pointercancel", function(e) {
-    end(e, true);
-  });
-  labels.forEach(function(l) {
-    l.addEventListener("click", function(e) {
-      if (e.detail !== 0) e.preventDefault();
-    });
-  });
-  inputs.forEach(function(inp) {
-    inp.addEventListener("keydown", function() {
-      box.removeAttribute("data-mouse");
-    });
-    inp.addEventListener("change", function() {
-      measure();
-      var i = sel();
-      if (i < 0) return;
-      if (!shown) {
-        snap();
-        k.paint();
-        return;
-      }
-      if (!down && (!to || to.x !== segs[i].x || !sliding) && (x !== segs[i].x || w !== segs[i].w)) slideTo(i);
-    });
-  });
-  if (ro) new ResizeObserver(function() {
-    if (!down && !sliding) {
-      measure();
-      snap();
-      k.paint();
-    }
-  }).observe(box);
-  measure();
-  snap();
-  k.paint();
-  box.__liqe = { knob: k, measure };
-  return box.__liqe;
-}
-
 // source/js/control-button.js
 var SIGMA = 30;
 var GROW_W = 3;
 var GROW_H = 1;
 var OUT_X = 7;
 var OUT_Y = 12;
-var HOLD = 40;
+var HOLD2 = 40;
 var TAU = 130;
 var ATTACK = 33;
 function num(cs, n, d) {
@@ -2262,7 +2044,7 @@ function makeGlassButton(btn) {
   function tick(now) {
     raf = 0;
     var dt = now - t0;
-    p = pressed ? Math.min(1, p0 + dt / ATTACK) : dt < HOLD ? p0 : p0 * Math.exp(-(dt - HOLD) / TAU);
+    p = pressed ? Math.min(1, p0 + dt / ATTACK) : dt < HOLD2 ? p0 : p0 * Math.exp(-(dt - HOLD2) / TAU);
     if (!pressed && p < 4e-3) p = 0;
     paint();
     if (pressed ? p < 1 : p > 0) raf = requestAnimationFrame(tick);
@@ -2351,6 +2133,290 @@ function makeGlassButton(btn) {
   return btn.__liqe = { el: btn };
 }
 
+// source/js/control-segmented.js
+var DRAG_PX = 3;
+var GROW = 7;
+var PRESS_G = [0, 0.18, 0.33, 0.45, 0.55, 0.63, 0.7, 0.75, 0.8, 0.83, 0.86, 0.89, 0.91, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1];
+var REL_G = [1, 0.94, 0.78, 0.62, 0.42, 0.28, 0.16, 0.08, 0.02, 0];
+var TRAVEL = 83;
+function tab2(t, ms) {
+  var f = Math.max(0, ms) * 0.06, i = Math.floor(f);
+  return i >= t.length - 1 ? t[t.length - 1] : t[i] + (t[i + 1] - t[i]) * (f - i);
+}
+function find2(t, v) {
+  for (var i = 0; i < t.length - 1; i++) {
+    var a = t[i], b = t[i + 1];
+    if ((v - a) * (v - b) <= 0) return (i + (b === a ? 0 : (v - a) / (b - a))) / 0.06;
+  }
+  return 0;
+}
+function makeSegmented(box) {
+  if (box.__liqe) return box.__liqe;
+  var labels = [].slice.call(box.querySelectorAll(":scope > label"));
+  if (!labels.length) return null;
+  var inputs = labels.map(function(l) {
+    return l.querySelector("input");
+  });
+  var spans = labels.map(function(l) {
+    var s = l.querySelector("span");
+    if (s) s.setAttribute("data-liqe-t", s.textContent);
+    return s;
+  });
+  var pill = document.createElement("span");
+  pill.className = "liqe-seg-pill";
+  pill.setAttribute("aria-hidden", "true");
+  box.insertBefore(pill, box.firstChild);
+  var down = false, dragging = false, x0 = 0, near = -1, timer = 0, swallow = false, dw = 0, held = -1;
+  var glass = document.createElement("span");
+  glass.className = "liqe-seg-lens";
+  glass.setAttribute("aria-hidden", "true");
+  box.appendChild(glass);
+  var H = box.clientHeight || 24, lw = 0, rw = 0, x = 0, tx = 0, g = 0, on = false, t0 = 0, off = 0, last = 0, raf = 0, mounted = false;
+  var landA = 0, landB = 0, landT = 0, pc = 0;
+  function easeOut2(k) {
+    var s = k;
+    for (var n = 0; n < 6; n++) {
+      var xs = 3 * (1 - s) * (1 - s) * s * 0.333 + 3 * (1 - s) * s * s * 0.667 + s * s * s - k, dx = 3 * (1 - s) * (1 - s) * 0.333 + 6 * (1 - s) * s * (0.667 - 0.333) + 3 * s * s * (1 - 0.667);
+      if (Math.abs(dx) < 1e-6) break;
+      s = Math.max(0, Math.min(1, s - xs / dx));
+    }
+    return 3 * (1 - s) * (1 - s) * s * 0.667 + 3 * (1 - s) * s * s + s * s * s;
+  }
+  function centre(i) {
+    return labels[i].offsetLeft + labels[i].offsetWidth / 2;
+  }
+  function checked() {
+    return inputs.findIndex(function(inp) {
+      return inp.checked;
+    });
+  }
+  function prepare() {
+    if (mounted || state.calm) return;
+    lw = Math.max.apply(null, labels.map(function(l) {
+      return l.offsetWidth;
+    })) + 2 * GROW;
+    glass.style.width = lw + "px";
+    glass.classList.add("liqe");
+    glass.setAttribute("data-meniscus", "soft");
+    glass.setAttribute("data-guard", "none");
+    mount(glass);
+    mounted = true;
+  }
+  box.addEventListener("pointerenter", prepare);
+  function paint() {
+    var pw = (labels[held >= 0 ? held : Math.max(0, checked())] || labels[0]).offsetWidth + 2 * GROW;
+    var sx = (rw + (pw - rw) * g) / lw, sy = (H + 2 * GROW * g) / (H + 2 * GROW);
+    glass.style.transform = "translate(" + x.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+    glass.style.opacity = Math.min(1, g * 8).toFixed(3);
+    var l = x + lw * (1 - sx) / 2, r = l + lw * sx;
+    labels.forEach(function(lab, i) {
+      if (!i || !spans[i]) return;
+      var s = lab.offsetLeft, d = g > 0 ? Math.max(l - s, s - r) : GROW;
+      spans[i].style.setProperty("--liqe-sep-a", Math.max(0, Math.min(1, d / GROW)).toFixed(3));
+    });
+  }
+  function frame(now) {
+    raf = 0;
+    var dt = last ? now - last : 16;
+    last = now;
+    g = state.calm ? 0 : tab2(on ? PRESS_G : REL_G, now - t0 + off);
+    var to = tx - lw / 2, ride = dragging || landT;
+    if (!dragging && landT) {
+      var k = Math.min(1, (now - landT) / 200);
+      to = landA + (landB - landA) * easeOut2(k) - lw / 2;
+      if (k >= 1) landT = 0;
+    }
+    x = ride ? to : x + (to - x) * (1 - Math.exp(-dt / TRAVEL));
+    paint();
+    box.style.setProperty("--liqe-seg-tint", Math.max(0, 1 - 2 * g).toFixed(3));
+    if (on || g > 0) raf = requestAnimationFrame(frame);
+    else last = 0;
+  }
+  function run(v) {
+    on = v;
+    t0 = performance.now();
+    off = find2(v ? PRESS_G : REL_G, g);
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function lensUp(i) {
+    if (state.calm || i < 0) return;
+    prepare();
+    if (g <= 0) {
+      var c = checked();
+      if (c < 0) c = i;
+      rw = labels[c].offsetWidth;
+      x = centre(c) - lw / 2;
+    }
+    tx = centre(i);
+    last = 0;
+    landT = 0;
+    box.style.setProperty("--liqe-seg-tint", "1");
+    box.classList.add("is-lensed");
+    run(true);
+  }
+  function lensDown(i) {
+    if (!on) return;
+    box.classList.remove("is-lensed");
+    if (i >= 0) {
+      tx = centre(i);
+      rw = labels[i].offsetWidth;
+    }
+    last = 0;
+    run(false);
+  }
+  function nearest(cx2) {
+    var best = -1, bd = 1e9;
+    labels.forEach(function(l, i) {
+      var d = Math.abs(l.offsetLeft + l.offsetWidth / 2 - cx2);
+      if (d < bd && !inputs[i].disabled) {
+        bd = d;
+        best = i;
+      }
+    });
+    return best;
+  }
+  function mark(i) {
+    if (i === near) return;
+    if (near >= 0) labels[near].classList.remove("liqe-seg-near");
+    near = i;
+    if (i >= 0) labels[i].classList.add("liqe-seg-near");
+  }
+  function place(cx2, w) {
+    var max = box.clientWidth - w;
+    pill.style.width = w + "px";
+    var x2 = Math.max(0, Math.min(max, cx2 - w / 2));
+    pill.style.transform = "translateX(" + x2.toFixed(2) + "px)";
+    pc = x2 + w / 2;
+    return x2;
+  }
+  function local(e) {
+    return e.clientX - box.getBoundingClientRect().left;
+  }
+  function clips() {
+    var p = pill.getBoundingClientRect();
+    labels.forEach(function(l, i) {
+      if (!spans[i]) return;
+      var r = l.getBoundingClientRect(), a = Math.max(0, Math.min(r.width, p.left - r.left)), b = Math.max(a, Math.min(r.width, p.right - r.left));
+      spans[i].style.setProperty("--a", a.toFixed(2) + "px");
+      spans[i].style.setProperty("--b", b.toFixed(2) + "px");
+    });
+  }
+  var follow = 0;
+  function track(until) {
+    cancelAnimationFrame(follow);
+    (function f() {
+      clips();
+      if (performance.now() < until) follow = requestAnimationFrame(f);
+    })();
+  }
+  box.addEventListener("pointerdown", function(e) {
+    if (e.button !== 0 || box.matches('[aria-disabled="true"]')) return;
+    down = true;
+    dragging = false;
+    x0 = e.clientX;
+    var i = nearest(local(e));
+    dw = i >= 0 ? labels[i].offsetWidth : 0;
+    held = i;
+    lensUp(i);
+  });
+  box.addEventListener("pointermove", function(e) {
+    if (!down) return;
+    if (!(e.buttons & 1)) {
+      end(e, true);
+      return;
+    }
+    if (!dragging) {
+      if (Math.abs(e.clientX - x0) <= DRAG_PX) return;
+      dragging = true;
+      clearTimeout(timer);
+      try {
+        box.setPointerCapture(e.pointerId);
+      } catch (err) {
+      }
+      box.classList.remove("is-landing");
+      box.classList.add("is-dragging");
+    }
+    var cx2 = local(e), i = nearest(cx2);
+    mark(i);
+    tx = place(cx2, dw) + dw / 2;
+    clips();
+  });
+  function land(i) {
+    box.classList.add("is-landing");
+    landA = pc;
+    landB = centre(i);
+    landT = performance.now();
+    place(centre(i), labels[i].offsetWidth);
+    if (!inputs[i].checked) {
+      inputs[i].checked = true;
+      inputs[i].dispatchEvent(new Event("input", { bubbles: true }));
+      inputs[i].dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track(performance.now() + (reduce ? 0 : 220));
+    clearTimeout(timer);
+    timer = setTimeout(function() {
+      box.classList.add("is-still");
+      box.classList.remove("is-dragging", "is-landing");
+      void box.offsetWidth;
+      box.classList.remove("is-still");
+    }, reduce ? 0 : 200);
+  }
+  function end(e, cancel) {
+    if (!down) return;
+    down = false;
+    if (!dragging) {
+      var lt = e && e.target && e.target.closest ? e.target.closest("label") : null;
+      var hit = !cancel && held >= 0 && lt === labels[held] && !inputs[held].disabled;
+      var c = checked();
+      if (hit && c >= 0 && c !== held) {
+        var from = lw && on ? x + lw / 2 : centre(c);
+        var fw = labels[c].offsetWidth + (labels[held].offsetWidth - labels[c].offsetWidth) * Math.min(1, g);
+        pill.style.transition = "none";
+        lensDown(held);
+        box.classList.remove("is-landing");
+        box.classList.add("is-dragging");
+        place(from, fw);
+        clips();
+        void pill.offsetWidth;
+        pill.style.transition = "";
+        swallow = true;
+        land(held);
+        return;
+      }
+      lensDown(hit ? held : c);
+      return;
+    }
+    dragging = false;
+    swallow = true;
+    var i = cancel ? checked() : near;
+    mark(-1);
+    lensDown(i);
+    if (i < 0) {
+      box.classList.remove("is-dragging");
+      return;
+    }
+    land(i);
+  }
+  window.addEventListener("pointerup", function(e) {
+    end(e, false);
+  });
+  window.addEventListener("pointercancel", function(e) {
+    end(e, true);
+  });
+  box.addEventListener("click", function(e) {
+    if (swallow) {
+      swallow = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  box.addEventListener("pointerdown", function() {
+    swallow = false;
+  }, true);
+  return box.__liqe = { el: box };
+}
+
 // source/js/main.js
 var mqT = window.matchMedia ? window.matchMedia("(prefers-reduced-transparency: reduce)") : null;
 if (mqT) {
@@ -2378,6 +2444,7 @@ function controls(root) {
   root.querySelectorAll("input.liqe-check").forEach(makeCheck);
   root.querySelectorAll("input.liqe-radio").forEach(makeRadio);
   root.querySelectorAll(".liqe-glass-btn").forEach(makeGlassButton);
+  root.querySelectorAll(".liqe-segmented").forEach(makeSegmented);
 }
 window.Liqe = {
   version: "0.7.1",

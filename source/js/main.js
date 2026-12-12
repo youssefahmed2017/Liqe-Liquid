@@ -3,8 +3,8 @@ import { find, group, mount, pose, refresh, refreshAll, ro, surfaces } from './s
 import { makeSlider, makeSwitch } from './control-inputs.js';
 import { makeCheck, makeRadio } from './control-marks.js';
 import { refractSupported } from './profiles.js';
-import { makeSegmented } from './control-segmented.js';
 import { makeGlassButton } from './control-button.js';
+import { makeSegmented } from './control-segmented.js';
 import { dock, genie, hide, show, slideIn, slideOut, spring } from './motion.js';
 import { PRESS_GLOW, blend, lum, parseColor, ratio, solveAlpha, worstRatio } from './contrast.js';
 import { contRect, genieFrames, roundedRect } from './geometry.js';
@@ -33,7 +33,7 @@ function controls(root) {
   root.querySelectorAll('input.liqe-check').forEach(makeCheck);
   root.querySelectorAll('input.liqe-radio').forEach(makeRadio);
   root.querySelectorAll('.liqe-glass-btn').forEach(makeGlassButton);
-  // segmented glass is parked (unfinished): call Liqe.segmented(el) to try it
+  root.querySelectorAll('.liqe-segmented').forEach(makeSegmented);
 }
 
 window.Liqe = {

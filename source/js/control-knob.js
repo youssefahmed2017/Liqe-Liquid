@@ -23,6 +23,9 @@ var KNOB = {
 };
 // a released switch knob slides to its side on a spring (fit to two recordings, rms 1.9 dev px)
 var SLIDE = { w: 11.5, z: 0.69, delay: 17 };
+// Liqe's own rule for the controls it turns to glass (checkbox, radio; not measured): a press
+// shorter than this is a click and changes the value without lifting anything, like macOS tabs.
+var HOLD = 200;
 function tab(t, ms) { var f = Math.max(0, ms) * 0.06, i = Math.floor(f); return i >= t.length - 1 ? t[t.length - 1] : t[i] + (t[i + 1] - t[i]) * (f - i); }
 // where on a table a value sits, so an interrupted press or release carries on from where it is
 function tabFind(t, v) {
@@ -87,4 +90,4 @@ Knob.prototype.paint = function () {
 
 function hideInput(input) { input.classList.add('liqe-ctl-input'); }
 
-export { KNOB, Knob, SLIDE, hideInput, knobEl };
+export { HOLD, KNOB, Knob, SLIDE, hideInput, knobEl };

@@ -1,4 +1,4 @@
-import { KNOB, Knob, hideInput } from './control-knob.js';
+import { HOLD, KNOB, Knob, hideInput } from './control-knob.js';
 import { state } from './state.js';
 
 var CHECK = { rest: [16, 16], lens: [22, 22], pressW: KNOB.sl.pressW, pressG: KNOB.sl.pressG, relW: KNOB.sl.relW, relG: KNOB.sl.relG,
@@ -77,25 +77,20 @@ function makeMark(input, radio) {
   }
   input.addEventListener('change', change);
   // the press belongs to the whole label, as on macOS: pressing the text lifts the box too
-  var hit = input.closest('label') || wrap, held = false;
+  // a quick click just changes the value; only a press held past HOLD lifts the box
+  var hit = input.closest('label') || wrap, held = false, long = false, timer = 0;
   hit.addEventListener('pointerdown', function (e) {
     if (input.disabled || e.button !== 0) return;
-    held = true; k.press(true);
-    document.addEventListener('pointerup', function up() { held = false; k.press(false); document.removeEventListener('pointerup', up, true); }, true);
+    held = true; long = false; clearTimeout(timer);
+    timer = setTimeout(function () { long = true; if (held) k.press(true); }, HOLD);
+    document.addEventListener('pointerup', function up() { held = false; clearTimeout(timer); k.press(false); document.removeEventListener('pointerup', up, true); }, true);
   });
   hit.addEventListener('pointerleave', function () { if (held) k.press(false); });
-  hit.addEventListener('pointerenter', function () { if (held) k.press(true); });
-  hit.addEventListener('pointercancel', function () { held = false; k.press(false); });
+  hit.addEventListener('pointerenter', function () { if (held && long) k.press(true); });
+  hit.addEventListener('pointercancel', function () { held = false; clearTimeout(timer); k.press(false); });
   draw(); k.paint();
   input.__liqe = { wrap: wrap, knob: k, sync: change };
   return input.__liqe;
 }
-
-/* Segmented (invented: macOS 27 swaps the blue in one frame). The blue pill is the knob. Pressing
-   lifts it into a glass lens (4px wider each side, 3px taller) above the labels, so they bend under it.
-   Grabbed, it follows the pointer and stretches with speed; released, it snaps to the nearest segment on
-   the switch's measured slide spring and lands as solid blue. Pressing another segment lifts the pill
-   and slides it there on release. The label under the solid pill turns white in proportion to how much
-   of the pill covers it, and a separator fades as the pill nears it. */
 
 export { makeCheck, makeRadio };
