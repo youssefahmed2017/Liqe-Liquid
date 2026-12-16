@@ -107,7 +107,7 @@ Refraction uses an SVG `feDisplacementMap` generated at runtime for each surface
   Liqe.autoMount(); // mounts every .liqe on the page
   // optional: let Guard read the backdrop when you control it (canvas, image, video)
   Liqe.mount(document.querySelector('nav'), { sample: rect => myLuminanceSamples(rect) });
-  Liqe.controls();  // switches, sliders, checkboxes, radios, glass buttons
+  Liqe.controls();  // switches, sliders, checkboxes, radios, segmented controls, glass buttons
 </script>
 ```
 
@@ -330,7 +330,7 @@ Implementation: `pose(s, λ, α, closing)` swaps a displacement map per λ (quan
 
 ## Controls (`Liqe.controls(root)`), measured from native macOS 27 controls
 
-![The control set on the design site, light appearance: switches, sliders, tick marks, vertical sliders, checkbox, radio, segmented control, push buttons, and a progress bar.](docs/images/liqe-controls.png)
+![The control set on the design site, light appearance: a switch, a slider, tick marks, a checkbox, radios, a segmented control, glass buttons, push buttons, and a progress bar.](docs/images/liqe-controls.png)
 
 Markup is plain HTML inputs, so keyboard and screen readers work as usual:
 
@@ -362,14 +362,15 @@ How it was measured: `measure/ctlprobe.swift` is a native window holding NSSwitc
   | Push button | 8.7 | 24 px high, radius 6 |
   | Progress bar | 3.9 | 8 px capsule |
 
-- **Only the switch and slider knobs are glass.** Pressed, the white face fades while the knob grows into a lens.
+- **The switch and slider knobs are glass.** Pressed, the white face fades while the knob grows into a lens.
   - Switch lens: 52×33 (×1.63), over about 200 ms.
   - Slider lens: 26×21.5 (×1.3), over about 120 ms.
   - Vertical slider: the horizontal one turned 90°, filling from the bottom (knob 16×20, lens 21.5×26). The vertical NSSlider was recorded beside the horizontal one with the same posted presses: knob size, lens size, and press and release timing matched frame for frame. Its lens lighting does not turn: the milky gradient and rim light stay on the up- and down-facing edges. Drag-follow and squash reuse the horizontal fits. Scored on both axes with the same tracker, they agree: slow drags give rms 4.9–5.9 device px vertical against 4.9 horizontal, and quick drags give 14.6–15.9 against 15.6. Quick drags misfit equally on both axes, which is a limit of the follow model. These runs were recorded with ffmpeg through `measure/rec_slider.py`, because ctlprobe's own ScreenCaptureKit recorder reached only about 30 fps in Low Power Mode. Frames: `measure/frames/slider-vertical-frames.png`.
   - Slider fill: it ends at the lens centre and trails with it, except at the ends. When the value reaches max, the blue fills to the track end in that frame, even while the lens is still on its way. At min it empties completely. The white knob hides this at rest, so it only shows through the pressed glass. Measured from a 60 fps recording of the vertical NSSlider.
   - Tick marks: one 2 px round dot per `<datalist>` value, at the knob centre's stops, 7 px from the track's centre line (below it, or right of it when vertical). White 25% in dark, black 26% in light. Measured from stills of NSSlider with `numberOfTickMarks = 11`, horizontal and vertical (`measure/frames/slider-ticks.png`).
   - Glass push buttons (`.liqe-glass-btn`, `--capsule`, `--prominent`): NSButton bezelStyle `.glass` in ctlprobe. Look from 2x stills (Display P3 converted to sRGB) and a 60 fps hand-driven screen recording, dark and light: 24 px high, a regular 13 px label with 12 px either side, a flat veil over a 1 px blur, a bright lip on the top and bottom edges, a dark hairline outside the sides and slightly darker mid-height. Hover and press change brightness under the label: hover ×1.33 grey / ×1.18 blue in dark, ×0.956 / ×0.90 in light; press adds ×1.10 plus a gaussian light around the pointer that follows it while held, and grows the button 3 × 1 px. On release the light fades with a ~130 ms time constant. Not modelled: edge refraction and Guard, so labels only meet 4.5:1 on flat page colours. The Prominent blue measured from macOS (white on about #0080ff) reaches about 3.9:1. Recorded with `measure/rec_button.py` and ctlprobe's Light / Dark button; side by side: `measure/frames/glass-buttons-vs-macos.png`.
-  - Checkbox, radio and segmented stay flat, as on the Mac. They only tint while pressed.
+  - Checkbox and radio stay flat, as on the Mac. They only tint while pressed.
+  - Segmented stays flat at rest (24 px high, radius 6, the selected segment in the accent). Hover and click fade over 200 ms, and the separators beside that segment fade with them. The hover wash is Liqe's own: macOS draws no hover on this control. A press lifts the selection into a clear lens measured from macOS 27 tabs at 60 fps: the pill grows 7 px on every side, slides onto the pressed segment in about 83 ms, and shrinks back in about 135 ms as the blue returns. The middle stays flat, the bend is a rim about 7 px wide, and the lens does not stretch with speed. A drag carries a blue pill with the pointer and lands it on the nearest segment. That drag is Liqe's own: NSSegmentedControl has none.
 - **The knob lens (`data-meniscus="knob"`) pulls the backdrop outward** and shows a shrunken view, about 0.75 at the centre line.
   - Outward pull: 0 on the ring, peaking at 9 device px at 7 px depth, then easing linearly to 0 at the centre.
   - No blur and no tint.

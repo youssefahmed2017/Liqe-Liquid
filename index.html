@@ -95,7 +95,7 @@
 import '@liqeliquid/liqe-liquid/liqe.css';   // or link the file
 
 Liqe.autoMount();   // every .liqe on the page
-Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</code></pre>
+Liqe.controls();    // switches, sliders, checkboxes, radios, segmented controls, glass buttons</code></pre>
     <h3>CDN (jsDelivr)</h3>
     <pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/source/liqe.css"&gt;
 &lt;script src="https://cdn.jsdelivr.net/npm/@liqeliquid/liqe-liquid@0.7/dist/liqe.js"&gt;&lt;/script&gt;</code></pre>
@@ -164,6 +164,7 @@ Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</cod
       <label><input type="checkbox" class="liqe-check" checked> Checkbox</label>
       <label><input type="radio" class="liqe-radio" name="docR" checked> One</label>
       <label><input type="radio" class="liqe-radio" name="docR"> Two</label>
+      <div class="liqe-segmented" role="radiogroup" aria-label="View"><label><input type="radio" name="docS" checked><span>Day</span></label><label><input type="radio" name="docS"><span>Week</span></label><label><input type="radio" name="docS"><span>Month</span></label></div>
       <button type="button" class="liqe-glass-btn">Glass</button>
       <button type="button" class="liqe-glass-btn liqe-glass-btn--capsule">Capsule</button>
       <button type="button" class="liqe-glass-btn liqe-glass-btn--prominent">Prominent</button>
@@ -174,6 +175,7 @@ Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</cod
 &lt;input type="range" class="liqe-slider" min="0" max="100" value="40"&gt;   &lt;!-- orient="vertical", list="ticks" --&gt;
 &lt;label&gt;&lt;input type="checkbox" class="liqe-check"&gt; Snap to grid&lt;/label&gt;
 &lt;label&gt;&lt;input type="radio" name="r" class="liqe-radio"&gt; Fit&lt;/label&gt;
+&lt;div class="liqe-segmented" role="radiogroup"&gt;&lt;label&gt;&lt;input type="radio" name="s" checked&gt;&lt;span&gt;Day&lt;/span&gt;&lt;/label&gt;&lt;label&gt;&lt;input type="radio" name="s"&gt;&lt;span&gt;Week&lt;/span&gt;&lt;/label&gt;&lt;/div&gt;
 &lt;button class="liqe-glass-btn liqe-glass-btn--capsule"&gt;Capsule&lt;/button&gt;   &lt;!-- --prominent for the blue one --&gt;
 &lt;button class="liqe-push liqe-push--default"&gt;Save&lt;/button&gt;
 &lt;progress class="liqe-progress" max="100" value="45"&gt;&lt;/progress&gt;</code></pre>
@@ -187,7 +189,7 @@ Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</cod
       <tr><td><code>Liqe.mount(el, { sample, target })</code></td><td>Mounts one surface. <code>target</code> is the contrast goal (default 4.5).</td></tr>
       <tr><td><code>Liqe.unmount(el)</code> · <code>Liqe.refresh(el?)</code></td><td>Remove a surface; recompute after you change its attributes or size.</td></tr>
       <tr><td><code>Liqe.get(el)</code></td><td><code>{ ink, ratio, alpha, level, refracting }</code>: what Guard decided.</td></tr>
-      <tr><td><code>Liqe.controls(root?)</code></td><td>Upgrades the inputs and glass buttons under <code>root</code>.</td></tr>
+      <tr><td><code>Liqe.controls(root?)</code></td><td>Upgrades the inputs, segmented controls and glass buttons under <code>root</code>.</td></tr>
       <tr><td><code>Liqe.show(el)</code> · <code>Liqe.hide(el)</code></td><td>Measured appear and dismiss for <code>thick</code> glass.</td></tr>
       <tr><td><code>Liqe.group(el, { spacing, blobs })</code></td><td>Liquid morphing: shapes that merge and split like drops.</td></tr>
       <tr><td><code>Liqe.dock(el)</code> · <code>Liqe.genie</code> · <code>Liqe.slideIn/Out</code> · <code>Liqe.spring</code></td><td>Motion helpers.</td></tr>
