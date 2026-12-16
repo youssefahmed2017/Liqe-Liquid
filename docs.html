@@ -123,7 +123,7 @@
 import '@liqeliquid/liqe-liquid/liqe.css';   // with a bundler that handles CSS (Vite, webpack, Next.js...)
 
 Liqe.autoMount();   // every .liqe element on the page
-Liqe.controls();    // switches, sliders, checkboxes, radios, glass buttons</code></pre>
+Liqe.controls();    // switches, sliders, checkboxes, radios, segmented controls, glass buttons</code></pre>
   <p>The package ships <code>dist/liqe.mjs</code> (ES module, picked by <code>import</code>), <code>dist/liqe.js</code> (a plain script that sets <code>window.Liqe</code>) and <code>source/liqe.css</code>.</p>
 
   <h3>CDN (jsDelivr), no build step</h3>
@@ -283,6 +283,7 @@ Liqe.get(bar);   // { ink: 'light', ratio: 4.8, target: 4.5, alpha: 0.16, level:
 &lt;datalist id="ticks"&gt;&lt;option value="0"&gt;&lt;option value="50"&gt;&lt;option value="100"&gt;&lt;/datalist&gt;
 &lt;label&gt;&lt;input type="checkbox" class="liqe-check"&gt; Snap to grid&lt;/label&gt;
 &lt;label&gt;&lt;input type="radio" name="fit" class="liqe-radio"&gt; Fit&lt;/label&gt;
+&lt;div class="liqe-segmented" role="radiogroup"&gt;&lt;label&gt;&lt;input type="radio" name="s" checked&gt;&lt;span&gt;Day&lt;/span&gt;&lt;/label&gt;&lt;label&gt;&lt;input type="radio" name="s"&gt;&lt;span&gt;Week&lt;/span&gt;&lt;/label&gt;&lt;/div&gt;
 &lt;button class="liqe-glass-btn"&gt;Glass&lt;/button&gt;
 &lt;button class="liqe-glass-btn liqe-glass-btn--capsule"&gt;Capsule&lt;/button&gt;
 &lt;button class="liqe-glass-btn liqe-glass-btn--prominent"&gt;Prominent&lt;/button&gt;
@@ -299,11 +300,12 @@ Liqe.get(bar);   // { ink: 'light', ratio: 4.8, target: 4.5, alpha: 0.16, level:
     <tr><td>Switch</td><td><code>liqe-switch</code>, <code>liqe-switch--small</code></td><td>Click, drag or Space. Knob lens while pressed.</td></tr>
     <tr><td>Slider</td><td><code>liqe-slider</code></td><td>Horizontal, <code>orient="vertical"</code>, tick dots from a <code>&lt;datalist&gt;</code>. Knob lens while pressed.</td></tr>
     <tr><td>Checkbox, radio</td><td><code>liqe-check</code>, <code>liqe-radio</code></td><td>Flat, as on the Mac. Tints only while pressed.</td></tr>
+    <tr><td>Segmented</td><td><code>liqe-segmented</code></td><td>Flat at rest. Hover and click fade over 200 ms. A press lifts a clear lens measured from macOS tabs; a drag carries the blue pill to the nearest segment.</td></tr>
     <tr><td>Glass button</td><td><code>liqe-glass-btn</code> (+ <code>--capsule</code>, <code>--prominent</code>)</td><td>Measured hover, press light that follows the pointer while held. No refraction or Guard: use it over flat colours.</td></tr>
     <tr><td>Push button</td><td><code>liqe-push</code> (+ <code>--default</code>)</td><td>Flat macOS push button.</td></tr>
     <tr><td>Progress</td><td><code>liqe-progress</code></td><td>Plain <code>&lt;progress&gt;</code>.</td></tr>
   </table>
-  <p>Single controls can be upgraded directly: <code>Liqe.switch(input)</code>, <code>Liqe.slider(input)</code>, <code>Liqe.checkbox(input)</code>, <code>Liqe.radio(input)</code>, <code>Liqe.glassButton(button)</code>.</p>
+  <p>Single controls can be upgraded directly: <code>Liqe.switch(input)</code>, <code>Liqe.slider(input)</code>, <code>Liqe.checkbox(input)</code>, <code>Liqe.radio(input)</code>, <code>Liqe.segmented(el)</code>, <code>Liqe.glassButton(button)</code>.</p>
 </section>
 
 <section id="motion">
@@ -388,7 +390,7 @@ g.animateTo([{ x: 0, y: 0, w: 122, h: 60 }, { x: 138, y: 0, w: 60, h: 60 }]);   
     <tr><td><code>Liqe.get(el)</code></td><td><code>{ ink, ratio, target, alpha, level, refracting }</code>: a snapshot of what Guard decided. Call again for fresh values.</td></tr>
     <tr><td><code>Liqe.config(el)</code></td><td>The resolved material parameters.</td></tr>
     <tr><td><code>Liqe.controls(root?)</code></td><td>Upgrades the controls under <code>root</code> (default: the document).</td></tr>
-    <tr><td><code>Liqe.switch</code> · <code>slider</code> · <code>checkbox</code> · <code>radio</code> · <code>glassButton</code></td><td>Upgrade a single control.</td></tr>
+    <tr><td><code>Liqe.switch</code> · <code>slider</code> · <code>checkbox</code> · <code>radio</code> · <code>segmented</code> · <code>glassButton</code></td><td>Upgrade a single control.</td></tr>
     <tr><td><code>Liqe.show(el)</code> · <code>Liqe.hide(el)</code></td><td>Appear and dismiss. Return promises.</td></tr>
     <tr><td><code>Liqe.slideIn(el, from)</code> · <code>Liqe.slideOut(el, to)</code></td><td>Edge slide, <code>'left' | 'right' | 'top'</code>.</td></tr>
     <tr><td><code>Liqe.genie(el, target, { reverse?, duration? })</code></td><td>Minimize into (or restore from) an element.</td></tr>
